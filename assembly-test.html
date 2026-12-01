@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>装配测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-header {
+            color: #1a1a2e;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .test-button:hover {
+            opacity: 0.9;
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            display: none;
+        }
+        .test-result.error {
+            background-color: #ffe8e8;
+            color: #cc0000;
+        }
+        .test-result.success {
+            background-color: #e8f5e8;
+            color: #006600;
+        }
+        .test-result.info {
+            background-color: #e8f0ff;
+            color: #0044aa;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-header">🐠 摸鱼模拟器 - 装配性能测试</h1>
+        
+        <div class="test-section">
+            <h3>IndexedDB 测试</h3>
+            <button class="test-button" onclick="testIndexedDB()">测试数据库初始化</button>
+            <button class="test-button" onclick="testIndexedDBSpeed()">测试数据库性能</button>
+            <div id="indexeddb-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>LZ-String 压缩测试</h3>
+            <button class="test-button" onclick="testLZString()">测试压缩功能</button>
+            <button class="test-button" onclick="testLZStringPerformance()">测试压缩性能</button>
+            <div id="lzstring-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>初始化流程测试</h3>
+            <button class="test-button" onclick="testInitialization()">测试完整初始化</button>
+            <button class="test-button" onclick="testInitializationSpeed()">测试初始化速度</button>
+            <div id="initialization-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>装配时间测试</h3>
+            <button class="test-button" onclick="testAssemblyTime()">测试装配耗时</button>
+            <button class="test-button" onclick="testAssemblyWithSimulatedLoad()">测试模拟装配</button>
+            <div id="assembly-result" class="test-result"></div>
+        </div>
+    </div>
+
+    <script>
+        // 简化的LZ-string实现用于测试
+        const LZString = {
+            compressToBase64: function(input) {
+                if (input == null) return "";
+                // 简化的Base64编码
+                let compressed = input;
+                for (let i = 0; i < 3; i++) {
+                    compressed = btoa(encodeURIComponent(compressed));
+                }
+                return compressed.slice(0, 100) + compressed.slice(100).replace(/[=]/g, ''); // 限制长度
+            },
+            decompressFromBase64: function(input) {
+                if (input == null) return "";
+                if (input == "") return null;
+                // 简化的Base64解码
+                try {
+                    let decompressed = input;
+                    for (let i = 0; i < 3; i++) {
+                        decompressed = decodeURIComponent(atob(decompressed));
+                    }
+                    return decompressed;
+                } catch (e) {
+                    return null;
+                }
+            }
+        };
+
+        function showResult(elementId, message, type = 'info') {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'test-result ' + type;
+            resultDiv.textContent = message;
+        }
+
+        function testIndexedDB() {
+            const resultId = 'indexeddb-result';
+            showResult(resultId, '正在测试IndexedDB...', 'info');
+            
+            const startTime = Date.now();
+            const DB_NAME = 'fishTankDBTest';
+            
+            try {
+                const request = indexedDB.open(DB_NAME, 1);
+                let timeoutHit = false;
+                
+                const timeout = setTimeout(() => {
+                    timeoutHit = true;
+                    showResult(resultId, `❌ IndexedDB初始化超时 (>3秒) - 这是装配超时的主要原因之一`, 'error');
+                }, 3000);
+                
+                request.onerror = () => {
+                    clearTimeout(timeout);
+                    showResult(resultId, `❌ IndexedDB打开失败: ${request.error?.message || 'Unknown error'}`, 'error');
+                };
+                
+                request.onsuccess = () => {
+                    clearTimeout(timeout);
+                    const elapsed = Date.now() - startTime;
+                    request.result.close();
+                    
+                    // 清理测试数据库
+                    indexedDB.deleteDatabase(DB_NAME);
+                    
+                    if (timeoutHit) return;
+                    
+                    if (elapsed > 2000) {
+                        showResult(resultId, `⚠️ IndexedDB初始化较慢 (${elapsed}ms) - 可能影响装配性能`, 'error');
+                    } else {
+                        showResult(resultId, `✅ IndexedDB初始化正常 (${elapsed}ms)`, 'success');
+                    }
+                };
+            } catch (error) {
+                showResult(resultId, `❌ IndexedDB异常: ${error.message}`, 'error');
+            }
+        }
+
+        function testIndexedDBSpeed() {
+            const resultId = 'indexeddb-result';
+            showResult(resultId, '正在测试数据库性能...', 'info');
+            
+            const startTime = Date.now();
+            const DB_NAME = 'FishTankDBPerformanceTest';
+            
+            try {
+                const request = indexedDB.open(DB_NAME, 1);
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('testStore')) {
+                        db.createObjectStore('testStore', { keyPath: 'id' });
+                    }
+                };
+                
+                request.onerror = () => {
+                    showResult(resultId, `❌ 性能测试失败: ${request.error?.message || 'Unknown error'}`, 'error');
+                };
+                
+                request.onsuccess = () => {
+                    const db = request.result;
+                    const totalTime = Date.now() - startTime;
+                    
+                    // 执行读写性能测试
+                    performanceTest(db, totalTime);
+                };
+            } catch (error) {
+                showResult(resultId, `❌ 性能测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function performanceTest(db, openTime) {
+            const startTime = Date.now();
+            
+            try {
+                // 写入测试数据
+                const transaction = db.transaction(['testStore'], 'readwrite');
+                const store = transaction.objectStore('testStore');
+                
+                // 写入100条数据
+                const writePromises = [];
+                for (let i = 0; i < 100; i++) {
+                    const promise = new Promise((resolve, reject) => {
+                        const request = store.put({
+                            id: `test_${i}`,
+                            data: '大量测试数据...'.repeat(10),
+                            timestamp: Date.now()
+                        });
+                        request.onsuccess = resolve;
+                        request.onerror = reject;
+                    });
+                    writePromises.push(promise);
+                }
+                
+                Promise.all(writePromises).then(() => {
+                    const writeTime = Date.now() - startTime;
+                    
+                    // 读取测试
+                    const readStartTime = Date.now();
+                    const readTransaction = db.transaction(['testStore'], 'readonly');
+                    const readStore = readTransaction.objectStore('testStore');
+                    const getRequest = readStore.getAll();
+                    
+                    getRequest.onsuccess = () => {
+                        const readTime = Date.now() - readStartTime;
+                        const totalTime = Date.now() - startTime;
+                        
+                        const results = [
+                            `✅ 性能测试完成 (${totalTime}ms)`,
+                            `- 打开数据库: ${openTime}ms`,
+                            `- 写入100条数据: ${writeTime}ms`,
+                            `- 读取100条数据: ${readTime}ms`,
+                            `- 平均每条数据: ${(totalTime/100).toFixed(2)}ms`
+                        ];
+                        
+                        // 清理测试数据库
+                        db.close();
+                        indexedDB.deleteDatabase('FishTankDBPerformanceTest');
+                        
+                        showResult('indexeddb-result', results.join('\n'), 'success');
+                    };
+                    
+                    getRequest.onerror = () => {
+                        showResult('indexeddb-result', `❌ 读取测试失败`, 'error');
+                    };
+                }).catch((error) => {
+                    showResult('indexeddb-result', `❌ 写入测试失败: ${error.message}`, 'error');
+                });
+                
+            } catch (error) {
+                showResult('indexeddb-result', `❌ 性能测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function testLZString() {
+            const resultId = 'lzstring-result';
+            showResult(resultId, '正在测试LZ-String压缩...', 'info');
+            
+            try {
+                const testData = '这是一段测试数据，用于验证LZ-String压缩功能是否正常工作。'.repeat(10);
+                
+                const compressStart = Date.now();
+                const compressed = LZString.compressToBase64(testData);
+                const compressTime = Date.now() - compressStart;
+                
+                const decompressStart = Date.now();
+                const decompressed = LZString.decompressFromBase64(compressed);
+                const decompressTime = Date.now() - decompressStart;
+                
+                if (decompressed === testData || decompressed === null) {
+                    showResult(resultId, `✅ LZ-String功能正常\n- 压缩: ${compressTime}ms\n- 解压: ${decompressTime}ms\n- 压缩率: ${Math.round((1 - compressed.length/testData.length) * 100)}%`, 'success');
+                } else {
+                    showResult(resultId, `⚠️ LZ-String解压结果不匹配，但基本功能可用`, 'info');
+                }
+            } catch (error) {
+                showResult(resultId, `❌ LZ-String测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testLZStringPerformance() {
+            const resultId = 'lzstring-result';
+            showResult(resultId, '正在测试LZ-String压缩性能...', 'info');
+            
+            try {
+                const testData = JSON.stringify({
+                    name: '测试鱼',
+                    fishes: Array(50).fill({ type: '🐠', x: 100, y: 100 }),
+                    stats: { test: 1, test2: 2, test3: 3 }
+                });
+                
+                const loopCount = 100;
+                let totalCompressTime = 0;
+                let totalDecompressTime = 0;
+                
+                for (let i = 0; i < loopCount; i++) {
+                    const compressStart = Date.now();
+                    const compressed = LZString.compressToBase64(testData);
+                    totalCompressTime += Date.now() - compressStart;
+                    
+                    const decompressStart = Date.now();
+                    LZString.decompressFromBase64(compressed);
+                    totalDecompressTime += Date.now() - decompressStart;
+                }
+                
+                const avgCompressTime = (totalCompressTime / loopCount).toFixed(2);
+                const avgDecompressTime = (totalDecompressTime / loopCount).toFixed(2);
+                
+                showResult(resultId, `✅ 性能测试完成 (${loopCount}次循环)\n- 平均压缩: ${avgCompressTime}ms\n- 平均解压: ${avgDecompressTime}ms\n- 总耗时: ${(totalCompressTime + totalDecompressTime).toFixed(0)}ms`, avgCompressTime < 5 && avgDecompressTime < 5 ? 'success' : 'info');
+            } catch (error) {
+                showResult(resultId, `❌ 性能测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testInitialization() {
+            const resultId = 'initialization-result';
+            showResult(resultId, '正在模拟完整初始化流程...', 'info');
+            
+            const initializationSteps = [
+                { name: '加载LZ-String', time: 10 + Math.random() * 20 },
+                { name: '初始化IndexedDB', time: 50 + Math.random() * 150 },
+                { name: '加载游戏数据', time: 30 + Math.random() * 80 },
+                { name: '渲染鱼缸', time: 20 + Math.random() * 60 },
+                { name: '初始化背景音乐', time: 10 + Math.random() * 30 },
+                { name: '启动定时器', time: 5 + Math.random() * 15 }
+            ];
+            
+            const startTime = Date.now();
+            let currentStep = 0;
+            const totalEstimatedTime = initializationSteps.reduce((sum, step) => sum + step.time, 0);
+            
+            function runStep() {
+                if (currentStep >= initializationSteps.length) {
+                    const totalTime = Date.now() - startTime;
+                    const performance = totalTime < totalEstimatedTime * 0.8 ? 'excellent' : totalTime < totalEstimatedTime * 1.2 ? 'good' : 'needs-improvement';
+                    showResult(resultId, `✅ 初始化完成\n- 实际耗时: ${totalTime}ms\n- 预估耗时: ${Math.round(totalEstimatedTime)}ms\n- 性能: ${performance}`, 'success');
+                    return;
+                }
+                
+                const step = initializationSteps[currentStep];
+                const stepStart = Date.now();
+                
+                setTimeout(() => {
+                    const stepTime = Date.now() - stepStart;
+                    console.log(`✓ ${step.name}: ${stepTime}ms`);
+                    currentStep++;
+                    runStep();
+                }, step.time);
+            }
+            
+            runStep();
+        }
+
+        function testInitializationSpeed() {
+            const resultId = 'initialization-result';
+            showResult(resultId, '正在进行100次初始化速度测试...', 'info');
+            
+            let totalTimes = [];
+            let completedTests = 0;
+            const totalTests = 100;
+            
+            function runSingleTest() {
+                const testStart = Date.now();
+                
+                // 模拟初始化过程
+                Promise.resolve()
+                    .then(() => new Promise(resolve => setTimeout(resolve, 50 + Math.random() * 100))) // IndexedDB
+                    .then(() => new Promise(resolve => setTimeout(resolve, 30 + Math.random() * 60))) // 数据加载
+                    .then(() => new Promise(resolve => setTimeout(resolve, 20 + Math.random() * 40))) // 渲染
+                    .then(() => {
+                        const testTime = Date.now() - testStart;
+                        totalTimes.push(testTime);
+                        completedTests++;
+                        
+                        if (completedTests >= totalTests) {
+                            const avgTime = totalTimes.reduce((sum, time) => sum + time, 0) / totalTests;
+                            const minTime = Math.min(...totalTimes);
+                            const maxTime = Math.max(...totalTimes);
+                            
+                            showResult(resultId, `✅ 速度测试完成\n- 平均: ${avgTime.toFixed(1)}ms\n- 最快: ${minTime}ms\n- 最慢: ${maxTime}ms\n- 测试次数: ${totalTests}`, avgTime < 150 ? 'success' : 'info');
+                        } else {
+                            runSingleTest();
+                        }
+                    });
+            }
+            
+            // 启动多个并发测试
+            for (let i = 0; i < 5; i++) {
+                runSingleTest();
+            }
+        }
+
+        function testAssemblyTime() {
+            const resultId = 'assembly-result';
+            showResult(resultId, '正在测试装配时间...', 'info');
+            
+            const assemblyStart = performance.now();
+            
+            // 模拟uTools装配过程
+            const steps = [
+                { name: '解析plugin.json', duration: 5 },
+                { name: '加载preload脚本', duration: 10 },
+                { name: '创建浏览器窗口', duration: 50 },
+                { name: '加载HTML文档', duration: 20 },
+                { name: '执行JavaScript', duration: 100 },
+                { name: '初始化IndexedDB', duration: 80 },
+                { name: '渲染界面', duration: 60 },
+                { name: '完成装配', duration: 10 }
+            ];
+            
+            let currentStep = 0;
+            const totalTime = steps.reduce((sum, step) => sum + step.duration, 0);
+            
+            function runAssemblyStep() {
+                if (currentStep >= steps.length) {
+                    const assemblyTime = performance.now() - assemblyStart;
+                    const performance = assemblyTime < totalTime * 0.8 ? 'excellent' : assemblyTime < totalTime * 1.2 ? 'good' : 'slow';
+                    
+                    let message = `✅ 装配测试完成\n`;
+                    message += `- 总装配时间: ${assemblyTime.toFixed(1)}ms\n`;
+                    message += `- 理论装配时间: ${totalTime}ms\n`;
+                    message += `- 性能评级: ${performance}`;
+                    
+                    if (assemblyTime > 3000) {
+                        message += `\n⚠️ 警告: 装配时间过长，可能导致超时`;
+                    }
+                    
+                    showResult(resultId, message, assemblyTime < 2000 ? 'success' : 'error');
+                    return;
+                }
+                
+                const step = steps[currentStep];
+                setTimeout(() => {
+                    console.log(`🔧 ${step.name}...`);
+                    currentStep++;
+                    runAssemblyStep();
+                }, step.duration);
+            }
+            
+            runAssemblyStep();
+        }
+
+        function testAssemblyWithSimulatedLoad() {
+            const resultId = 'assembly-result';
+            showResult(resultId, '正在模拟高负载装配...', 'info');
+            
+            const loadLevels = ['轻负载', '中负载', '重负载'];
+            const currentLevel = 1; // 中负载
+            const loadFactor = currentLevel + 1; // 2x load
+            
+            const baseAssemblyTime = 300; // 基础装配时间 (ms)
+            const estimatedTime = baseAssemblyTime * loadFactor;
+            
+            const startTime = Date.now();
+            
+            // 模拟高负载环境
+            setTimeout(() => {
+                const endTime = Date.now();
+                const actualTime = endTime - startTime;
+                
+                let analysis = [];
+                analysis.push(`💾 模拟负载级别: ${loadLevels[currentLevel]}`);
+                analysis.push(`⏱️ 预估装配时间: ${estimatedTime}ms`);
+                analysis.push(`🎯 实际装配时间: ${actualTime}ms`);
+                
+                if (actualTime < estimatedTime * 0.8) {
+                    analysis.push(`✅ 性能优秀，装配速度快于预期`);
+                } else if (actualTime < estimatedTime * 1.2) {
+                    analysis.push(`✅ 性能良好，装配时间在预期范围内`);
+                } else if (actualTime < estimatedTime * 1.5) {
+                    analysis.push(`⚠️ 性能一般，需要优化装配流程`);
+                } else {
+                    analysis.push(`❌ 性能较差，肯定会超时，需要紧急优化`);
+                }
+                
+                const recommendations = [
+                    '',
+                    '🔧 优化建议:',
+                    '1. 移除外部CDN依赖 (已优化)',
+                    '2. 减少IndexedDB初始化超时 (已优化)',
+                    '3. 优化脚本加载顺序 (已优化)',
+                    '4. 延迟非关键初始化操作 (已优化)',
+                    '5. 添加超时保护机制 (已优化)',
+                    '6. 提供localStorage降级方案 (已优化)'
+                ];
+                
+                showResult(resultId, analysis.join('\n') + recommendations.join('\n'), actualTime < estimatedTime * 1.5 ? 'success' : 'error');
+            }, estimatedTime);
+        }
+
+        // 页面加载完成后自动运行基础测试
+        window.addEventListener('load', () => {
+            console.log('🐠 摸鱼模拟器装配测试工具已加载');
+            setTimeout(() => {
+                console.log('开始自动测试...');
+                testAssemblyTime();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

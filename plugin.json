@@ -1,0 +1,22 @@
+{
+  "main": "index.html",
+  "logo": "logo.png",
+  "version": "1.0.1",
+  "description": "一个可以摸鱼、喂鱼、收礼物的虚拟鱼缸",
+  "author": "凡凡",
+  "homepage": "https://github.com/wenfan666521-boop/pm-simulator",
+  "preload": "preload.js",
+  "features": [
+    {
+      "code": "fish_tank",
+      "explain": "打开摸鱼模拟器",
+      "cmds": ["摸鱼", "鱼缸", "fish"],
+      "icon": "🐠"
+    }
+  ],
+  "options": {
+    "noWindow": true,
+    "doubleClickExit": true,
+    "cleanCache": true
+  }
+}
