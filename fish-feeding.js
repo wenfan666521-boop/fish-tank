@@ -4,7 +4,7 @@
   // 显示提示消息
   function showToast(message, duration = 2000) {
     const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:15px 25px;border-radius:10px;font-size:14px;z-index:9999;animation:fadeIn 0.2s;';
+    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(4,12,26,0.88);color:#fff;padding:15px 25px;border-radius:10px;font-size:14px;z-index:9999;animation:fadeIn 0.2s;';
     toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), duration);
@@ -68,7 +68,8 @@
       updateFeedFishButton();
     }
 
-    // 收集动画
+    // 收集动画（停掉摇曳动画，让内联 transform 生效）
+    plantEl.style.animation = 'none';
     plantEl.style.transform = 'scale(0)';
     plantEl.style.opacity = '0';
     setTimeout(() => {
@@ -274,13 +275,13 @@
 
     var btn1, btn2;
     if (isCollected) {
-      btn1 = '<button onclick="uncollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 取消收藏</button>';
+      btn1 = '<button onclick="uncollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 取消收藏</button>';
     } else {
-      btn1 = '<button onclick="confirmCollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 收藏</button>';
+      btn1 = '<button onclick="confirmCollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#f472b6 0%,#fb7185 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 收藏</button>';
     }
     btn2 = '<button onclick="confirmDeleteFish(\'' + fishId + '\');this.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff6b6b 0%,#ee5a5a 100%);color:#fff;cursor:pointer;font-size:14px;">🗑️ 删除</button>';
 
-    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
+    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
     html += '<div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:20px;">' + fishIcon + giftTag + '</div>';
     html += '<div style="display:flex;flex-direction:column;gap:10px;">' + btn1 + btn2;
     html += '<button onclick="this.parentNode.parentNode.parentNode.remove()" style="padding:10px 20px;border:none;border-radius:10px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);cursor:pointer;font-size:13px;">关闭</button>';
@@ -295,13 +296,13 @@
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay modal-overlay--top';
 
-    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
+    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
     html += '<div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:15px;">⭐ 收藏这条鱼</div>';
     html += '<input type="text" id="collectNameInput" placeholder="给鱼起个名字（选填）" maxlength="20" style="width:100%;padding:10px 12px;border:none;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;font-size:14px;box-sizing:border-box;margin-bottom:10px;outline:none;">';
     html += '<textarea id="collectDescInput" placeholder="描述（选填，最多100字）" maxlength="100" rows="2" style="width:100%;padding:10px 12px;border:none;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;font-size:14px;resize:none;box-sizing:border-box;margin-bottom:15px;outline:none;"></textarea>';
     html += '<div style="display:flex;gap:10px;">';
     html += '<button id="cancelCollectBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:13px;">取消</button>';
-    html += '<button id="confirmCollectBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);color:#fff;cursor:pointer;font-size:13px;font-weight:bold;">确认</button>';
+    html += '<button id="confirmCollectBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#f472b6 0%,#fb7185 100%);color:#fff;cursor:pointer;font-size:13px;font-weight:bold;">确认</button>';
     html += '</div></div>';
     overlay.innerHTML = html;
 
@@ -409,7 +410,6 @@
     const x = Math.random() * (tank.offsetWidth - 20);
 
     bubble.className = 'fish bubble';
-    bubble.textContent = '●';
     bubble.style.left = x + 'px';
     bubble.style.bottom = '0px';
 

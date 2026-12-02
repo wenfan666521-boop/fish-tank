@@ -13,6 +13,7 @@
 
       // 优化: 延迟启动定时器，避免初始化阻塞
       setTimeout(() => {
+        initMarineSnow();
         setInterval(generateBubble, 2000);
         setInterval(updateFishPositions, 100);
         setInterval(updateAddFishButton, 1000);
@@ -220,6 +221,27 @@
     }
   }
 
+  // 海雪（marine snow）：深海氛围的标志性微粒，随机分布后靠 CSS 动画循环
+  function initMarineSnow() {
+    const tank = document.getElementById('tankWater');
+    if (!tank || document.getElementById('marineSnow')) return;
+    const layer = document.createElement('div');
+    layer.id = 'marineSnow';
+    layer.className = 'tank-snow';
+    for (let i = 0; i < 26; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+      flake.style.setProperty('--s', (1.5 + Math.random() * 2.5).toFixed(1) + 'px');
+      flake.style.setProperty('--d', Math.round(18 + Math.random() * 26) + 's');
+      flake.style.setProperty('--delay', '-' + (Math.random() * 44).toFixed(1) + 's'); // 负延迟让开场就是满屏雪
+      flake.style.setProperty('--o', (0.15 + Math.random() * 0.45).toFixed(2));
+      flake.style.setProperty('--sway', Math.round(-60 + Math.random() * 120) + 'px');
+      layer.appendChild(flake);
+    }
+    tank.appendChild(layer);
+  }
+
   // 滑动切换鱼缸手势
   function initSwipeGesture() {
     const tankArea = document.querySelector('.app-container');
@@ -344,7 +366,7 @@
       overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
       const panel = document.createElement('div');
-      panel.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:350px;max-height:80vh;overflow-y:auto;';
+      panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;max-height:80vh;overflow-y:auto;';
 
       const makeButton = (label, cssText, onclick) => {
         const btn = document.createElement('button');
@@ -408,7 +430,7 @@
 
       const footer = document.createElement('div');
       footer.style.cssText = 'display:flex;gap:10px;';
-      footer.appendChild(makeButton('➕ 新建鱼缸', bigBtnCss('linear-gradient(135deg,#667eea 0%,#764ba2 100%)'), () => showCreateTankPanel()));
+      footer.appendChild(makeButton('➕ 新建鱼缸', bigBtnCss('linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%)'), () => showCreateTankPanel()));
       footer.appendChild(makeButton('关闭', bigBtnCss('rgba(255,255,255,0.1)'), () => overlay.remove()));
       panel.appendChild(footer);
 
@@ -433,14 +455,14 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
+    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
 
     panel.innerHTML = `
       <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">✏️ 重命名鱼缸</div>
       <div style="font-size:14px;opacity:0.7;margin-bottom:15px;text-align:center;">当前名称：${escapeHtml(tank.name)}</div>
       <input type="text" id="renameTankName" placeholder="请输入新的鱼缸名称" value="${escapeHtml(tank.name)}" style="width:100%;padding:15px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;margin-bottom:20px;font-size:14px;" />
       <div style="display:flex;gap:10px;">
-        <button onclick="renameTank('${tankId}')" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;">确认</button>
+        <button onclick="renameTank('${tankId}')" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">确认</button>
         <button onclick="document.getElementById('renameTankOverlay').remove();showTankSelector();" style="flex:1;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
       </div>
     `;
@@ -469,7 +491,7 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
+    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
 
     panel.innerHTML = `
       <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">🗑️ 确认删除</div>
@@ -497,13 +519,13 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
+    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
 
     panel.innerHTML = `
       <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">🐠 新建鱼缸</div>
       <input type="text" id="newTankName" placeholder="请输入鱼缸名称" value="鱼缸 ${tanks.length + 1}" style="width:100%;padding:15px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;margin-bottom:20px;font-size:14px;" />
       <div style="display:flex;gap:10px;">
-        <button onclick="createNewTank()" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;">创建</button>
+        <button onclick="createNewTank()" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">创建</button>
         <button onclick="document.getElementById('createTankOverlay').remove();showTankSelector();" style="flex:1;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
       </div>
     `;
@@ -619,11 +641,11 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:320px;text-align:center;';
+    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:320px;text-align:center;';
     panel.innerHTML = `
       <div style="font-size:24px;margin-bottom:20px;">🖼️ 鱼缸背景</div>
       <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBackgroundUpload(this.files[0])">
-      <button onclick="document.getElementById('bgFileInput').click()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;margin-bottom:10px;">📤 上传背景图片</button>
+      <button onclick="document.getElementById('bgFileInput').click()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;margin-bottom:10px;">📤 上传背景图片</button>
       <button onclick="resetTankBackground()" style="width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;margin-bottom:10px;">🔄 恢复默认背景</button>
       <button onclick="document.getElementById('backgroundPanelOverlay').remove()" style="width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
     `;
@@ -680,7 +702,7 @@
     overlay.className = 'modal-overlay';
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    overlay.innerHTML = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
+    overlay.innerHTML = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
       '<div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">☰ 菜单</div>' +
       '<div style="display:flex;flex-direction:column;gap:10px;">' +
       '<button onclick="showAchievements();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🏆 成就列表</button>' +
@@ -705,7 +727,7 @@
     overlay.className = 'modal-overlay modal-overlay--top';
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    overlay.innerHTML = '<div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:300px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
+    overlay.innerHTML = '<div style="background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:300px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
       '<div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">⚙️ 设置</div>' +
       '<div style="display:flex;flex-direction:column;gap:10px;">' +
       '<button onclick="toggleFullscreen();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🖥️ 全屏模式</button>' +
@@ -760,7 +782,7 @@
     }
 
     overlay.innerHTML = `
-      <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:320px;max-height:500px;overflow-y:auto;box-shadow:0 15px 50px rgba(0,0,0,0.5);">
+      <div style="background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:320px;max-height:500px;overflow-y:auto;box-shadow:0 15px 50px rgba(0,0,0,0.5);">
         <div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">📋 收藏列表 (${collectedFish.length})</div>
         <div style="max-height:400px;overflow-y:auto;">
           ${listHTML}
@@ -827,12 +849,12 @@
     });
 
     const popup = document.createElement('div');
-    popup.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:25px;border-radius:20px;color:#fff;width:340px;max-height:450px;overflow-y:auto;';
+    popup.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:340px;max-height:450px;overflow-y:auto;';
     popup.innerHTML = `
       <div style="text-align:center;font-size:18px;font-weight:700;margin-bottom:5px;">🏆 成就列表</div>
       <div style="text-align:center;font-size:14px;opacity:0.7;margin-bottom:20px;">(${unlockedCount}/${totalCount})</div>
       ${listHTML}
-      <button onclick="this.parentNode.parentNode.remove()" style="width:100%;margin-top:15px;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
+      <button onclick="this.parentNode.parentNode.remove()" style="width:100%;margin-top:15px;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
     `;
 
     overlay.appendChild(popup);

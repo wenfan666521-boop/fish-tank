@@ -68,7 +68,7 @@
   // 显示开发者模式解锁提示
   function showDevModeUnlockedToast() {
     const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.9);color:#fff;padding:20px 30px;border-radius:15px;font-size:16px;z-index:9999;text-align:center;';
+    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(4,12,26,0.9);color:#fff;padding:20px 30px;border-radius:15px;font-size:16px;z-index:9999;text-align:center;';
     toast.innerHTML = '🔧 开发者模式已解锁!<br><span style="font-size:12px;opacity:0.7;">收礼面板中可输入测试口令</span>';
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2000);
@@ -265,7 +265,7 @@
         </div>
         <div style="display:flex;gap:10px;margin-top:15px;">
           <button id="addToMyTankBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#34c759 0%,#28a745 100%);color:#fff;cursor:pointer;font-size:14px;">🏠 放入鱼缸</button>
-          <button id="sendToFriendBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;">📤 送给朋友</button>
+          <button id="sendToFriendBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">📤 送给朋友</button>
         </div>
         <div id="giftCodeDisplay" class="gift-code-display" style="display:none;margin-top:15px;"></div>
       </div>
@@ -329,7 +329,7 @@
       '</div>' +
       devSectionHTML;
 
-    overlay.innerHTML = '<div class="gift-panel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:380px;max-width:90%;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' + panelHTML + '</div>';
+    overlay.innerHTML = '<div class="gift-panel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:380px;max-width:90%;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' + panelHTML + '</div>';
 
     document.body.appendChild(overlay);
 
@@ -645,7 +645,7 @@
 
     // 创建复制按钮
     const copyBtn = document.createElement('button');
-    copyBtn.style.cssText = 'width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;margin-top:10px;';
+    copyBtn.style.cssText = 'width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;margin-top:10px;';
     copyBtn.textContent = '复制代码';
     copyBtn.onclick = () => {
       const copyText = '送你一个礼物,粘贴口令代码去领取吧~【' + giftCode + '】';
@@ -681,7 +681,7 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     const popup = document.createElement('div');
-    popup.style.cssText = 'background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:30px;border-radius:20px;color:#fff;width:340px;text-align:center;';
+    popup.style.cssText = 'background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);padding:30px;border-radius:20px;color:#fff;width:340px;text-align:center;';
     popup.innerHTML = `
       <div style="font-size:48px;margin-bottom:15px;">🎉</div>
       <div style="font-size:18px;font-weight:700;margin-bottom:10px;">收到祝福!</div>

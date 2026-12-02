@@ -298,7 +298,7 @@ function showAchievementPopup(achievement, reward) {
   const giftText = reward > 0 ? `<div style="font-size:12px;color:#F7DC6F;margin-bottom:15px;">🎁 获得 ${reward} 个礼物！</div>` : '';
   
   const popup = document.createElement('div');
-  popup.style.cssText = 'background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:30px 40px;border-radius:20px;text-align:center;color:#fff;max-width:300px;box-shadow:0 10px 40px rgba(0,0,0,0.5);';
+  popup.style.cssText = 'background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);padding:30px 40px;border-radius:20px;text-align:center;color:#fff;max-width:300px;box-shadow:0 10px 40px rgba(0,0,0,0.5);';
   popup.innerHTML = `
     <div style="font-size:48px;margin-bottom:15px;">🏆</div>
     <div style="font-size:14px;opacity:0.8;margin-bottom:10px;">成就解锁</div>
@@ -327,7 +327,7 @@ function showSecretAchievementPopup(achievement, reward) {
     <div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#F7DC6F;">${achievement.name}</div>
     <div style="font-size:14px;opacity:0.85;line-height:1.6;margin-bottom:15px;font-style:italic;">"${achievement.description}"</div>
     ${giftText}
-    <button onclick="this.parentNode.parentNode.remove()" style="margin-top:10px;padding:10px 30px;border:none;border-radius:20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;cursor:pointer;font-size:14px;">知晓</button>
+    <button onclick="this.parentNode.parentNode.remove()" style="margin-top:10px;padding:10px 30px;border:none;border-radius:20px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">知晓</button>
   `;
   
   overlay.appendChild(popup);

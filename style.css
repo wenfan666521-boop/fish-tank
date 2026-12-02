@@ -1,25 +1,116 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow: hidden; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; background: #001f3f; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; background: #02060d; }
+
+    /* ============ 深海水族馆 · 设计变量 ============ */
+    :root {
+      --abyss-0: #02060d;        /* 最深渊（页面底色） */
+      --abyss-1: #040d1f;        /* 深渊 */
+      --abyss-2: #071c33;        /* 中层水 */
+      --abyss-3: #0a3352;        /* 近水面 */
+      --glow: #67e8f9;           /* 荧光青：主强调 */
+      --glow-soft: rgba(103, 232, 249, 0.35);
+      --jelly: #f0abfc;          /* 水母粉：次强调 */
+      --coral: #fb923c;          /* 珊瑚橙 */
+      --lantern: #fbbf24;        /* 提灯金：传说/隐藏专用 */
+      --ink: #e0f2fe;            /* 主文字 */
+      --ink-dim: rgba(224, 242, 254, 0.6);
+      --glass-bg: rgba(6, 20, 38, 0.66);
+      --glass-border: rgba(103, 232, 249, 0.14);
+      --panel-gradient: linear-gradient(160deg, #0a2a47 0%, #04121f 100%);
+    }
 
     .app-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
 
-    .tank-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(0,0,0,0.3); }
-    .tank-title { font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+    /* ============ 顶栏：玻璃质感 ============ */
+    .tank-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, rgba(6,20,38,0.78) 0%, rgba(4,12,26,0.55) 100%);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--glass-border);
+      z-index: 20;
+    }
+    .tank-title {
+      font-size: 20px; font-weight: 700; color: var(--ink);
+      text-shadow: 0 0 14px rgba(103,232,249,0.35), 0 2px 8px rgba(0,0,0,0.6);
+      letter-spacing: 0.5px;
+    }
 
-    /* 存储异常横幅：作为 .app-container 的第一个子元素，把内容往下顶而不是遮挡标题/菜单 */
-    .storage-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: #8a1f1f; color: #fff; font-size: 13px; text-align: center; }
-    .storage-banner__btn { padding: 4px 14px; border: none; border-radius: 12px; background: rgba(255,255,255,.9); color: #8a1f1f; font-weight: bold; cursor: pointer; }
+    /* ============ 存储异常横幅 ============ */
+    .storage-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: #7f1d1d; color: #fff; font-size: 13px; text-align: center; }
+    .storage-banner__btn { padding: 4px 14px; border: none; border-radius: 12px; background: rgba(255,255,255,.9); color: #7f1d1d; font-weight: bold; cursor: pointer; }
     .storage-banner__btn:disabled { opacity: .6; cursor: default; }
 
-    .fish-tank { flex: 1; background: linear-gradient(180deg, #001f3f 0%, #003366 50%, #002244 100%); position: relative; overflow: hidden; }
-    .fish-tank.has-background::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,31,63,0.3) 0%, rgba(0,51,102,0.1) 50%, rgba(0,34,68,0.5) 100%); z-index: 0; pointer-events: none; }
-    .fish-tank:not(.has-background)::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,31,63,0.5) 0%, rgba(0,51,102,0.2) 50%, rgba(0,34,68,0.8) 100%); z-index: 0; pointer-events: none; }
-    .tank-water { position: relative; z-index: 1; }
+    /* ============ 鱼缸：分层水体 ============ */
+    .fish-tank {
+      flex: 1; position: relative; overflow: hidden;
+      /* 分层：海雪光柱之下，自下而上 = 海底沙地 → 远景剪影 → 水体渐变 */
+      background:
+        url('assets/ui/seafloor.svg') left bottom / 100% auto no-repeat,
+        url('assets/ui/far-scene.svg') center bottom / cover no-repeat,
+        linear-gradient(180deg, var(--abyss-3) 0%, var(--abyss-2) 45%, var(--abyss-1) 100%);
+    }
+    /* 用户上传背景时的压暗滤镜（默认背景不需要） */
+    .fish-tank.has-background::before {
+      content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(4,13,31,0.35) 0%, rgba(7,28,51,0.12) 50%, rgba(4,13,31,0.55) 100%);
+    }
     .tank-water { position: relative; width: 100%; height: 100%; }
 
-    .fish { position: absolute; font-size: 24px; z-index: 10; }
-    .fish.bubble { font-size: 16px; color: rgba(255,255,255,.7); animation: float-up 3s ease-in-out infinite; }
+    /* 顶部水面余光 */
+    .surface-glow {
+      position: absolute; top: 0; left: 0; right: 0; height: 80px;
+      background: linear-gradient(180deg, rgba(150,230,255,0.16) 0%, rgba(150,230,255,0.05) 45%, transparent 100%);
+      pointer-events: none; z-index: 1;
+    }
+    /* 斜射光柱（god rays） */
+    .god-rays {
+      position: absolute; top: -12%; left: -10%; width: 120%; height: 125%;
+      pointer-events: none; z-index: 1;
+      mix-blend-mode: screen;
+      transform-origin: top center;
+      background:
+        linear-gradient(112deg, transparent 6%, rgba(126,231,255,0.075) 9%, transparent 16%),
+        linear-gradient(100deg, transparent 22%, rgba(126,231,255,0.055) 27%, transparent 36%),
+        linear-gradient(117deg, transparent 45%, rgba(103,232,249,0.06) 50%, transparent 60%),
+        linear-gradient(95deg, transparent 68%, rgba(126,231,255,0.05) 73%, transparent 82%);
+      animation: rays-sway 11s ease-in-out infinite alternate, rays-breathe 6s ease-in-out infinite;
+    }
+    @keyframes rays-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+    @keyframes rays-breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+    /* 海雪（marine snow）：缓缓下落的微粒 */
+    .tank-snow { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+    .snowflake {
+      position: absolute; top: -10px; left: var(--x);
+      width: var(--s); height: var(--s); border-radius: 50%;
+      background: rgba(222, 240, 255, 0.7);
+      box-shadow: 0 0 4px rgba(222,240,255,0.45);
+      opacity: var(--o);
+      animation: snow-fall var(--d) linear infinite;
+      animation-delay: var(--delay);
+    }
+    @keyframes snow-fall {
+      0%   { transform: translate(0, 0); opacity: var(--o); }
+      50%  { transform: translate(calc(var(--sway) * -1), 55vh); }
+      100% { transform: translate(var(--sway), 115vh); opacity: 0; }
+    }
+
+    /* ============ 鱼 ============ */
+    .fish { position: absolute; font-size: 24px; z-index: 10; line-height: 1; }
+    /* 让 emoji 鱼浸在水光里 */
+    .fish:not(.bubble) { filter: drop-shadow(0 0 7px rgba(103,232,249,0.4)) drop-shadow(0 2px 3px rgba(0,0,0,0.4)); }
+
+    /* 气泡：真泡形替代"●"字符 */
+    .fish.bubble {
+      font-size: 0;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.16) 42%, rgba(160,220,255,0.05) 60%, transparent 68%);
+      box-shadow: 0 0 6px rgba(160,220,255,0.18), inset -1px -2px 3px rgba(103,232,249,0.12);
+      color: transparent;
+      animation: float-up 3s ease-in-out infinite;
+    }
 
     /* 新鱼出现时的呼吸缩放+白光环效果 */
     .fish-new {
@@ -66,8 +157,10 @@
       bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0,0,0,0.7);
-      color: #fff;
+      background: var(--glass-bg);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(103,232,249,0.25);
+      color: var(--ink);
       padding: 10px 20px;
       border-radius: 20px;
       font-size: 14px;
@@ -88,7 +181,20 @@
       50% { transform: scale(1.3); filter: drop-shadow(0 0 20px #ff0); }
       100% { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
     }
-    .plant { position: absolute; z-index: 11; }
+
+    /* 水草：海底摇曳 */
+    .plant {
+      position: absolute; z-index: 11;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 0 5px rgba(103,232,249,0.25)) drop-shadow(0 2px 2px rgba(0,0,0,0.4));
+      animation: plant-sway 4.2s ease-in-out infinite alternate;
+    }
+    .plant:nth-child(3n) { animation-duration: 3.4s; animation-delay: -1.2s; }
+    .plant:nth-child(3n+1) { animation-duration: 5s; animation-delay: -2.1s; }
+    @keyframes plant-sway {
+      from { transform: rotate(-3deg); }
+      to   { transform: rotate(3deg); }
+    }
 
     @keyframes float-up {
       0% { transform: translateY(0) translateX(0); opacity: 0.7; }
@@ -96,22 +202,47 @@
       100% { transform: translateY(-60px) translateX(-5px); opacity: 0; }
     }
 
-    .tank-controls { display: flex; justify-content: center; gap: 15px; padding: 15px 20px; background: rgba(0,0,0,0.3); }
-    .tank-btn { padding: 10px 20px; background: rgba(255,255,255,.2); border: none; border-radius: 25px; color: #fff; font-size: 14px; cursor: pointer; backdrop-filter: blur(10px); transition: all 0.3s; }
-    .tank-btn:hover { background: rgba(255,255,255,.3); transform: scale(1.05); }
+    /* ============ 底部控制栏：玻璃质感 ============ */
+    .tank-controls {
+      display: flex; justify-content: center; gap: 15px; padding: 14px 20px;
+      background: linear-gradient(0deg, rgba(6,20,38,0.78) 0%, rgba(4,12,26,0.55) 100%);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--glass-border);
+      z-index: 20;
+    }
+    .tank-btn {
+      padding: 10px 20px;
+      background: rgba(125,211,252,0.1);
+      border: 1px solid rgba(103,232,249,0.22);
+      border-radius: 25px;
+      color: var(--ink);
+      font-size: 14px; cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .tank-btn:hover { background: rgba(125,211,252,0.2); transform: scale(1.05); box-shadow: 0 0 16px rgba(103,232,249,0.25); }
+    .tank-btn:active { transform: scale(0.97); }
+    .tank-btn:disabled { opacity: 0.55; cursor: default; }
 
-    .fish-counter { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.5); padding: 5px 10px; border-radius: 15px; color: #fff; font-size: 12px; }
+    .fish-counter {
+      position: absolute; top: 10px; right: 10px; z-index: 5;
+      background: var(--glass-bg); backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-border);
+      padding: 5px 10px; border-radius: 15px; color: var(--ink); font-size: 12px;
+    }
 
   /* 送礼系统样式 */
-  .gift-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 30px; border-radius: 20px; color: #fff; width: 400px; z-index: 1001; box-shadow: 0 15px 50px rgba(0,0,0,0.5); }
+  .gift-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--panel-gradient); padding: 30px; border-radius: 20px; color: var(--ink); width: 400px; z-index: 1001; box-shadow: 0 15px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(103,232,249,0.12); }
   .gift-panel h3 { text-align: center; margin-bottom: 20px; font-size: 20px; }
   .gift-section { margin-bottom: 20px; }
-  .gift-section input, .gift-section textarea { width: 100%; padding: 10px; border: none; border-radius: 10px; background: rgba(255,255,255,0.1); color: #fff; margin-bottom: 10px; }
+  .gift-section input, .gift-section textarea { width: 100%; padding: 10px; border: 1px solid rgba(103,232,249,0.18); border-radius: 10px; background: rgba(125,211,252,0.08); color: var(--ink); margin-bottom: 10px; }
+  .gift-section input:focus, .gift-section textarea:focus { outline: none; border-color: rgba(103,232,249,0.45); }
   .gift-section textarea { height: 80px; resize: none; }
-  .gift-section button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; cursor: pointer; font-size: 14px; }
+  .gift-section button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #fff; cursor: pointer; font-size: 14px; }
   .gift-section button:hover { transform: scale(1.02); }
-  .gift-code-display { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-top: 15px; word-break: break-all; text-align: center; font-family: monospace; }
-  .gift-code-display code { color: #4ade80; }
+  .gift-code-display { background: rgba(2,8,18,0.5); padding: 15px; border-radius: 10px; margin-top: 15px; word-break: break-all; text-align: center; font-family: monospace; }
+  .gift-code-display code { color: var(--glow); }
   .gift-close { position: absolute; top: 10px; right: 10px; cursor: pointer; font-size: 20px; }
 
   /* 庆祝动画 */
@@ -135,11 +266,6 @@
     0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
     100% { opacity: 1; transform: translateX(-50%) translateY(0); }
   }
-  /* showToast() 使用的入场动画 */
-  @keyframes fadeIn {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
-  }
   @keyframes confetti-fall {
     0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
     100% { transform: translateY(400px) rotate(720deg); opacity: 0; }
@@ -148,34 +274,39 @@
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
   }
+  /* showToast() 使用的入场动画 */
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
 
   /* ============ 复用弹窗类（替代重复的内联样式） ============ */
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.7);
+    background: rgba(1, 5, 12, 0.72);
     z-index: 1000;
     display: flex; align-items: center; justify-content: center;
   }
   .modal-overlay--top { z-index: 1001; }   /* 设置/重命名/删除/新建等上层弹窗 */
   .modal-overlay--high { z-index: 2000; }  /* 庆祝/隐藏成就等最高层 */
   .modal-panel {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    color: #fff;
+    background: var(--panel-gradient);
+    color: var(--ink);
     border-radius: 20px;
     padding: 25px 30px;
-    box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+    box-shadow: 0 15px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(103,232,249,0.12);
     max-width: 90%;
     box-sizing: border-box;
   }
   .modal-title { text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 20px; }
   .modal-btn {
     padding: 12px; border: none; border-radius: 10px;
-    background: rgba(255,255,255,0.1); color: #fff;
+    background: rgba(125,211,252,0.1); color: var(--ink);
     cursor: pointer; font-size: 14px; text-align: center;
   }
-  .modal-btn:hover { background: rgba(255,255,255,0.2); }
+  .modal-btn:hover { background: rgba(125,211,252,0.2); }
   .modal-btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
   }
   .modal-btn-danger {
     background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
@@ -183,5 +314,5 @@
   }
   .modal-close {
     position: absolute; top: 10px; right: 10px;
-    cursor: pointer; font-size: 20px; color: #fff;
+    cursor: pointer; font-size: 20px; color: var(--ink);
   }
