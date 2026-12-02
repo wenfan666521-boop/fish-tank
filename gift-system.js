@@ -1,4 +1,5 @@
-// 拆分自 logic.js - 礼物系统 + 开发者模式
+// 礼物系统（祈祷 / 送礼 / 收礼）+ 开发者模式
+// （依赖 storage.js 的全局状态与工具函数）
 
   // 祝福语关键词 → emoji 映射表
   const BLESSING_EMOJI_MAP = {
@@ -31,7 +32,6 @@
   // 未配置密钥时 getAIEmoji 返回 null，自动降级到本地关键词匹配，不会报错也不会泄露密钥。
   const AI_EMOJI_CONFIG = {
     endpoint: 'https://dashscope.aliyuncs.com/api/v1/apps/24111cfa5a494d08adbfb3f572487da9/completion',
-    apiKey: '', // 运行时从 localStorage('fishTankAIKey') 读取
     timeout: 30000
   };
 
@@ -85,19 +85,6 @@
 
   // ========== 送礼系统 ==========
 
-  // 语义识别物品
-  function recognizeItem(itemName) {
-    // 本地映射表优先匹配
-    for (const [key, emoji] of Object.entries(itemToEmojiMap)) {
-      if (itemName.includes(key) || key.includes(itemName)) {
-        return emoji;
-      }
-    }
-
-    // 没有匹配到则返回默认礼物
-    return '🎁';
-  }
-
   // 解析礼物代码
   function parseGiftCode(code) {
     try {
@@ -130,7 +117,7 @@
   async function getAIEmoji(blessing) {
     if (!AI_EMOJI_CONFIG.endpoint) { return null; }
     // 从 localStorage 读取用户配置的密钥；没有则降级到本地匹配
-    const apiKey = AI_EMOJI_CONFIG.apiKey || (localStorage.getItem('fishTankAIKey') || '').trim();
+    const apiKey = (localStorage.getItem('fishTankAIKey') || '').trim();
     if (!apiKey) { return null; }
     try {
       const response = await Promise.race([
@@ -148,7 +135,8 @@
       ]);
       if (!response.ok) throw new Error('API请求失败');
       const data = await response.json();
-      return data.output?.text || null;
+      // 只取第一个字素：模型可能回一整句话甚至 HTML，礼物图标必须是一个 emoji
+      return pickFirstGrapheme(data.output?.text);
     } catch (error) {
       console.error('AI emoji API调用失败:', error);
       return null;
@@ -385,15 +373,19 @@
       return;
     }
 
-    const giftData = parseGiftCode(code);
+    // 兼容整句口令（「…~【码】」）。礼物码本身才是身份，外面的包装文案不参与 hash——
+    // 否则同一份礼物带包装/不带包装粘进来会被当成两个码，可以重复兑换
+    const wrapped = code.match(/【([^】]+)】/);
+    const rawCode = (wrapped ? wrapped[1] : code).trim();
 
+    const giftData = parseGiftCode(rawCode);
     if (!giftData) {
       alert('无效的礼物代码');
       return;
     }
 
     // 生成码的hash用于标识(需要先编码防止非Latin1字符)
-    const codeHash = btoa(encodeURIComponent(code.trim()));
+    const codeHash = btoa(encodeURIComponent(rawCode));
 
     // 检查是否已使用过(开发者模式下跳过此检查)
     if (usedCodes.includes(codeHash) && !devModeUnlocked) {
@@ -401,25 +393,20 @@
       return;
     }
 
-    // 标记为已使用(开发者模式下跳过)
-    if (!devModeUnlocked) {
-      usedCodes.push(codeHash);
-      saveGameDataToDB();
-    }
-
-    // 显示礼物预览(使用缩短字段名 e/s/b)
+    // 显示礼物预览(使用缩短字段名 e/s/b)。内容来自对方生成的码，必须转义
     const resultDiv = document.getElementById('receiveResult');
     resultDiv.style.display = 'block';
 
     resultDiv.querySelector('div').innerHTML = `
-      <div style="font-size:48px;margin-bottom:10px;">${giftData.e}</div>
-      <div style="font-size:14px;">礼物:${giftData.e}</div>
-      <div style="font-size:12px;opacity:0.8;margin:10px 0;">祝福:${giftData.b}</div>
-      <div style="font-size:11px;opacity:0.6;">-- ${giftData.s}</div>
+      <div style="font-size:48px;margin-bottom:10px;">${escapeHtml(giftData.e)}</div>
+      <div style="font-size:14px;">礼物:${escapeHtml(giftData.e)}</div>
+      <div style="font-size:12px;opacity:0.8;margin:10px 0;">祝福:${escapeHtml(giftData.b)}</div>
+      <div style="font-size:11px;opacity:0.6;">-- ${escapeHtml(giftData.s)}</div>
     `;
 
-    // 保存当前礼物数据
-    currentReceivedGift = { emoji: giftData.e, sender: giftData.s, blessing: giftData.b };
+    // 保存当前礼物数据。注意这里还【不】标记为已使用——
+    // 要等「放入鱼缸」成功后再标记（见 addReceivedFish），否则用户看完预览直接关掉弹窗，礼物就白白作废了
+    currentReceivedGift = { emoji: giftData.e, sender: giftData.s, blessing: giftData.b, codeHash, markUsed: !devModeUnlocked };
   }
 
   // 确认测试口令
@@ -489,40 +476,14 @@
   // 将收到的礼物鱼放入鱼缸
   function addReceivedFish() {
     if (!currentReceivedGift) return;
+    const gift = currentReceivedGift;
 
-    const tank = document.getElementById('tankWater');
-    const x = Math.random() * (tank.offsetWidth - 40);
-    const y = Math.random() * (tank.offsetHeight - 40);
-    const fish = document.createElement('div');
-    fish.className = 'fish fish-new';
-    fish.textContent = currentReceivedGift.emoji;
-    fish.style.left = x + 'px';
-    fish.style.top = y + 'px';
-    fish.id = 'fish-' + fishIdCounter++;
-    fish.onclick = () => petFish(fish.id);
-    fish.style.cursor = 'pointer';
-    tank.appendChild(fish);
-    setTimeout(() => fish.classList.remove('fish-new'), 5000);
+    addFishToTank({ type: gift.emoji, sender: gift.sender, blessing: gift.blessing, collectedAt: Date.now() });
 
-    // 设置收藏长按触发
-    setupCollectionLongPress(fish, fish.id);
-
-    // 注册到鱼群数组(驱动游动)
-    fishes.push({
-      id: fish.id,
-      type: currentReceivedGift.emoji,
-      x: x,
-      y: y,
-      dx: (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 8),
-      dy: (Math.random() - 0.5) * 3,
-      feedCount: 0,
-      collected: false,
-      collectedAt: Date.now(),
-      sender: currentReceivedGift.sender,
-      blessing: currentReceivedGift.blessing,
-      name: '',
-      description: ''
-    });
+    // 鱼已入缸，现在才把礼物码标记为已使用（原因见 confirmReceive）
+    if (gift.markUsed && gift.codeHash && !usedCodes.includes(gift.codeHash)) {
+      usedCodes.push(gift.codeHash);
+    }
 
     // 更新统计
     stats.giftsReceived++;
@@ -531,11 +492,10 @@
     checkSecretAchievements(); // 检查隐藏成就(鱼数量变化相关)
 
     // 关闭弹窗
-    const overlay = document.querySelector('.gift-panel').parentNode;
-    if (overlay) overlay.remove();
+    document.querySelector('.gift-panel')?.parentNode?.remove();
 
     // 显示祝福弹窗
-    showBlessingPopup(currentReceivedGift.sender, currentReceivedGift.blessing);
+    showBlessingPopup(gift.sender, gift.blessing);
 
     currentReceivedGift = null;
   }
@@ -587,11 +547,11 @@
       loadingDiv.style.display = 'none';
       resultDiv.style.display = 'block';
 
-      // 更新礼物预览
+      // 更新礼物预览（emoji 可能来自 AI 返回，祝福语是用户输入，都要转义）
       resultDiv.querySelector('div').innerHTML = `
-        <div style="font-size:48px;margin-bottom:10px;">${emoji}</div>
-        <div style="font-size:14px;">礼物:${emoji}</div>
-        <div style="font-size:12px;opacity:0.8;margin:10px 0;">祝福:${blessing}</div>
+        <div style="font-size:48px;margin-bottom:10px;">${escapeHtml(emoji)}</div>
+        <div style="font-size:14px;">礼物:${escapeHtml(emoji)}</div>
+        <div style="font-size:12px;opacity:0.8;margin:10px 0;">祝福:${escapeHtml(blessing)}</div>
       `;
 
       // 显示两个按钮(默认隐藏代码区域)
@@ -633,40 +593,7 @@
     updateGiftCountDisplay();
 
     // 添加鱼到鱼缸
-    const tank = document.getElementById('tankWater');
-    const x = Math.random() * (tank.offsetWidth - 40);
-    const y = Math.random() * (tank.offsetHeight - 40);
-    const fish = document.createElement('div');
-    fish.className = 'fish fish-new';
-    fish.textContent = emoji;
-    fish.style.left = x + 'px';
-    fish.style.top = y + 'px';
-    fish.id = 'fish-' + fishIdCounter++;
-    fish.onclick = () => petFish(fish.id);
-    fish.style.cursor = 'pointer';
-    tank.appendChild(fish);
-    setTimeout(() => fish.classList.remove('fish-new'), 5000);
-
-    // 设置收藏长按触发
-    setupCollectionLongPress(fish, fish.id);
-
-    // 注册到鱼群数组
-    fishes.push({
-      id: fish.id,
-      type: emoji,
-      x: x,
-      y: y,
-      dx: (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 8),
-      dy: (Math.random() - 0.5) * 3,
-      feedCount: 0,
-      collected: false,
-      collectedAt: null,
-      sender: '',
-      blessing: '',
-      name: '',
-      description: '',
-      isSpecial: false
-    });
+    addFishToTank({ type: emoji });
 
     // 更新统计
     stats.giftsSent++;
@@ -680,7 +607,7 @@
     // 显示成功提示
     const toast = document.createElement('div');
     toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#34c759 0%,#28a745 100%);color:#fff;padding:20px 30px;border-radius:15px;font-size:16px;z-index:9999;text-align:center;';
-    toast.innerHTML = `💫 祝福已放入鱼缸!<br><span style="font-size:24px;margin-top:10px;display:block;">${emoji}</span>`;
+    toast.innerHTML = `💫 祝福已放入鱼缸!<br><span style="font-size:24px;margin-top:10px;display:block;">${escapeHtml(emoji)}</span>`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2000);
   }
@@ -758,8 +685,8 @@
     popup.innerHTML = `
       <div style="font-size:48px;margin-bottom:15px;">🎉</div>
       <div style="font-size:18px;font-weight:700;margin-bottom:10px;">收到祝福!</div>
-      <div style="font-size:14px;margin-bottom:15px;">${sender} 的祝福</div>
-      <div style="font-size:12px;opacity:0.9;line-height:1.5;margin-bottom:20px;">${blessing}</div>
+      <div style="font-size:14px;margin-bottom:15px;">${escapeHtml(sender)} 的祝福</div>
+      <div style="font-size:12px;opacity:0.9;line-height:1.5;margin-bottom:20px;">${escapeHtml(blessing)}</div>
       <button onclick="this.parentNode.parentNode.remove()" style="padding:12px 30px;border:none;border-radius:25px;background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;font-size:14px;">谢谢</button>
     `;
 

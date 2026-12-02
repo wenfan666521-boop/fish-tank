@@ -31,6 +31,7 @@
   </div>
 </div>
 
+    <script src="lib/lz-string.js"></script>
     <script src="storage.js"></script>
     <script src="fish-feeding.js"></script>
     <script src="gift-system.js"></script>
@@ -38,14 +39,5 @@
     <script src="items-system.js"></script>
 
     <script src="logic.js"></script>
-    <script>
-        if(document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                console.log('DOM loaded, starting init');
-            });
-        } else {
-            console.log('DOM already loaded, init will start in logic.js');
-        }
-    </script>
 </body>
 </html>

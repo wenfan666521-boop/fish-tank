@@ -1,11 +1,12 @@
 /**
  * 摸鱼模拟器 - 成就系统
- * 独立文件存储，防止用户直接查看解锁条件
- * 
- * 使用说明：
- * 1. 在 fish-tank.html 的 <head> 中引入 <script src="achievements.js" defer></script>
- * 2. showAchievements() 函数保留在 HTML 中（包含复杂 UI）
- * 3. 本文件定义所有成就数据、检测逻辑和弹窗函数
+ * 独立文件存放成就数据与检测逻辑；隐藏成就的解锁条件不在列表里明示
+ *
+ * 加载方式：在 index.html 的 <head> 中同步引入，早于 storage.js。
+ * 本文件只在加载时声明常量和函数；check 函数里用到的 fishes / stats / giftCount
+ * 等全局状态在 storage.js 中声明，于运行时才读取，因此不依赖加载顺序。
+ *
+ * 成就列表 UI 在 logic.js 的 showAchievements()，解锁弹窗在本文件。
  */
 
 let achievements = []; // 已解锁的成就

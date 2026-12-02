@@ -262,8 +262,9 @@
         : '<span style="color:rgba(180,150,255,0.3);">✗</span>';
       html += [
         '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(180,150,255,0.08);">',
-        '  <span style="font-size:14px;">' + (def.emoji || '📦') + '</span>',
-        '  <span style="flex:1;color:' + (has ? 'rgba(232,224,212,0.9)' : 'rgba(232,224,212,0.35)') + ';">' + (def.name || itemId) + '</span>',
+        // 名称可能来自 localStorage 里被改过的定义，照常转义
+        '  <span style="font-size:14px;">' + escapeHtml(def.emoji || '📦') + '</span>',
+        '  <span style="flex:1;color:' + (has ? 'rgba(232,224,212,0.9)' : 'rgba(232,224,212,0.35)') + ';">' + escapeHtml(def.name || itemId) + '</span>',
         '  ' + checkmark,
         '</div>',
       ].join('');

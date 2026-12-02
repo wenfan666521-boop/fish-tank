@@ -1,13 +1,5 @@
-// 拆分自 logic.js - 鱼CRUD + 喂鱼 + 碰撞 + 水草
-
-  // 生成用户唯一ID
-  function generateUserId() {
-    const stored = localStorage.getItem('fishTankUserId');
-    if (stored) return stored;
-    const newId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    localStorage.setItem('fishTankUserId', newId);
-    return newId;
-  }
+// 鱼的增删 + 游动 + 喂鱼 + 碰撞 + 水草
+// （依赖 storage.js 里的全局状态与工具函数）
 
   // 显示提示消息
   function showToast(message, duration = 2000) {
@@ -122,6 +114,82 @@
     }
   }
 
+  // 根据鱼的数据创建 DOM 元素（渲染已有鱼、新增鱼共用）
+  function buildFishEl(fish) {
+    const fishEl = document.createElement('div');
+    fishEl.className = 'fish';
+    fishEl.id = fish.id;
+    fishEl.style.cssText = `position:absolute;left:${fish.x}px;top:${fish.y}px;cursor:pointer;z-index:10;`;
+
+    if (isSpecialFishType(fish.type)) {
+      fishEl.style.width = '50px';
+      fishEl.style.height = '50px';
+      const img = document.createElement('img');
+      img.src = fish.type;
+      img.style.cssText = 'width:100%;height:100%;pointer-events:none;';
+      fishEl.appendChild(img);
+    } else {
+      fishEl.textContent = fish.type;
+      fishEl.style.fontSize = '24px';
+    }
+
+    // 应用喂鱼后的大小变换
+    fishEl.style.transform = `scale(${1 + (fish.feedCount || 0) * 0.15})`;
+
+    // 礼物鱼的特殊属性
+    if (fish.sender) {
+      fishEl.dataset.sender = fish.sender;
+      fishEl.dataset.blessing = fish.blessing ?? '';
+      fishEl.dataset.name = fish.name || '';
+      fishEl.dataset.description = fish.description || '';
+    }
+
+    // 点击摸鱼 + 长按收藏
+    fishEl.onclick = () => petFish(fish.id);
+    setupCollectionLongPress(fishEl, fish.id);
+    return fishEl;
+  }
+
+  // 往当前鱼缸放一条新鱼：随机位置 + 5秒入场特效，并注册到 fishes
+  // opts.type        emoji 或 assets/ 下的图片路径
+  //      isSpecial   是否特殊鱼
+  //      margin      随机位置距边界的余量(px)：特殊鱼 60，其余 40
+  //      speed       [基础速度, 随机增量]，水平速度 = ±(speed[0] + rand*speed[1])
+  //      dyRange     垂直速度 = (rand-0.5)*dyRange
+  //      sender / blessing / name / description / collectedAt   礼物鱼信息
+  function addFishToTank(opts) {
+    const tank = document.getElementById('tankWater');
+    const margin = opts.margin ?? 40;
+    const speed = opts.speed ?? [8, 8];
+    const x = Math.random() * (tank.offsetWidth - margin);
+    const y = Math.random() * (tank.offsetHeight - margin);
+
+    const fish = {
+      id: 'fish-' + (fishIdCounter++),
+      type: opts.type,
+      x, y,
+      dx: (Math.random() > 0.5 ? 1 : -1) * (speed[0] + Math.random() * speed[1]),
+      dy: (Math.random() - 0.5) * (opts.dyRange ?? 3),
+      feedCount: 0,
+      isSpecial: !!opts.isSpecial,
+      collected: false,
+      name: opts.name || '',
+      description: opts.description || '',
+      collectedAt: opts.collectedAt ?? null,
+      sender: opts.sender || '',
+      blessing: opts.blessing || ''
+    };
+
+    const fishEl = buildFishEl(fish);
+    fishEl.classList.add('fish-new');
+    tank.appendChild(fishEl);
+    // 5秒后移除新鱼特效
+    setTimeout(() => fishEl.classList.remove('fish-new'), 5000);
+
+    fishes.push(fish);
+    return fish;
+  }
+
   // 添加随机鱼
   function addRandomFish() {
     stats.addFishClicks++; // 记录点击添加鱼按钮
@@ -131,33 +199,7 @@
       return;
     }
 
-    const tank = document.getElementById('tankWater');
-    const fish = document.createElement('div');
-    const fishType = fishTypes[Math.floor(Math.random() * fishTypes.length)];
-    const x = Math.random() * (tank.offsetWidth - 40);
-    const y = Math.random() * (tank.offsetHeight - 40);
-
-    fish.className = 'fish fish-new';
-    fish.textContent = fishType;
-    fish.style.left = x + 'px';
-    fish.style.top = y + 'px';
-    // 鱼的移动完全由JS控制,不再使用CSS动画
-    fish.id = 'fish-' + fishIdCounter++;
-
-    // 绑定点击事件 - 摸鱼减少冷却时间
-    fish.style.cursor = 'pointer';
-    fish.onclick = () => petFish(fish.id);
-
-    tank.appendChild(fish);
-
-    // 设置收藏长按触发
-    setupCollectionLongPress(fish, fish.id);
-
-    // 5秒后移除新鱼特效
-    setTimeout(() => {
-      fish.classList.remove('fish-new');
-    }, 5000);
-    fishes.push({ id: fish.id, type: fishType, x, y, dx: (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 8), dy: (Math.random() - 0.5) * 3, feedCount: 0, collected: false, name: '', description: '', collectedAt: null });
+    addFishToTank({ type: fishTypes[Math.floor(Math.random() * fishTypes.length)] });
 
     lastAddFishTime = Date.now();
     updateFishCount();
@@ -220,9 +262,9 @@
 
     const isCollected = fishData.collected;
     const isGift = !!fishData.sender;
-    const fishIcon = fishData.type.startsWith('assets/')
-      ? '<img src="' + fishData.type + '" style="width:36px;height:36px;vertical-align:middle;">'
-      : fishData.type;
+    const fishIcon = isSpecialFishType(fishData.type)
+      ? '<img src="' + escapeHtml(fishData.type) + '" style="width:36px;height:36px;vertical-align:middle;">'
+      : escapeHtml(fishData.type);
     const giftTag = isGift ? '<span style="margin-left:8px;font-size:12px;opacity:0.6;">🎁礼物鱼</span>' : '';
 
     const overlay = document.createElement('div');
@@ -323,41 +365,8 @@
 
   // 添加特殊SVG鱼到鱼缸
   function addSpecialFishToTank(svgPath, fishName) {
-    const tank = document.getElementById('tankWater');
-    const fish = document.createElement('div');
-    const x = Math.random() * (tank.offsetWidth - 60);
-    const y = Math.random() * (tank.offsetHeight - 60);
-
-    fish.className = 'fish fish-new';
-    fish.style.left = x + 'px';
-    fish.style.top = y + 'px';
-    fish.style.width = '50px';
-    fish.style.height = '50px';
-    fish.id = 'fish-' + fishIdCounter++;
-
-    // 使用img标签显示SVG
-    const img = document.createElement('img');
-    img.src = svgPath;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.pointerEvents = 'none';
-    fish.appendChild(img);
-
-    // 绑定点击事件 - 摸鱼减少冷却时间
-    fish.style.cursor = 'pointer';
-    fish.onclick = () => petFish(fish.id);
-
-    tank.appendChild(fish);
-
-    // 设置收藏长按触发
-    setupCollectionLongPress(fish, fish.id);
-
-    // 5秒后移除新鱼特效
-    setTimeout(() => {
-      fish.classList.remove('fish-new');
-    }, 5000);
-
-    fishes.push({ id: fish.id, type: svgPath, x, y, dx: (Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 6), dy: (Math.random() - 0.5) * 2, feedCount: 0, isSpecial: true, collected: false, name: '', description: '', collectedAt: null });
+    // 特殊鱼是 50px 的图片，位置留 60px 余量，游得比 emoji 鱼慢一些
+    addFishToTank({ type: svgPath, isSpecial: true, margin: 60, speed: [6, 6], dyRange: 2 });
 
     lastAddFishTime = Date.now();
     updateFishCount();
@@ -549,26 +558,31 @@
   }
 
   // 鱼吃到鱼饵后的成长逻辑（含特殊鱼饵倍率）
+  // 特殊鱼饵的使用次数在这里累加，对应的成就（吃我/喝我/穿越）依赖这些计数
   function applyFeedGrowth(fishEl, fish) {
     let toastMsg = '';
     if (nextFeedLegendBait) {
       // 传说鱼饵：直接拉到约 10 倍
       fish.feedCount = Math.round((10 - 1) / 0.15);
       nextFeedLegendBait = false;
+      stats.legendBaitUsed++;
       toastMsg = '🍰 传说鱼饵 · 10倍！';
     } else if (nextFeedMagicBait) {
       const current = 1 + fish.feedCount * 0.15;
       fish.feedCount = Math.round((current * 2 - 1) / 0.15);
       nextFeedMagicBait = false;
+      stats.magicBaitUsed++;
       toastMsg = '🍬 神奇鱼饵 · 2倍！';
     } else if (nextFeedShrinkBait) {
       const current = 1 + fish.feedCount * 0.15;
       fish.feedCount = Math.max(0, Math.round((current * 0.5 - 1) / 0.15));
       nextFeedShrinkBait = false;
+      stats.shrinkBaitUsed++;
       toastMsg = '🍸 缩小鱼饵 · 1/2！';
     } else if (nextFeedRestoreBait) {
       fish.feedCount = 0;
       nextFeedRestoreBait = false;
+      stats.restoreBaitUsed++;
       toastMsg = '🧃 还原鱼饵！';
     } else {
       fish.feedCount += 1;
@@ -726,130 +740,6 @@
     saveGameDataToDB();
   }
 
-  // 显示特殊鱼饵选择弹窗
-  function showSpecialBaitPopup(baitEmoji, multiplier, tank, tankWidth, tankHeight, baitType) {
-    if (fishes.length === 0) {
-      alert('鱼缸里没有鱼，无法使用特殊鱼饵！');
-      return;
-    }
-
-    const overlay = document.createElement('div');
-    overlay.id = 'specialBaitOverlay';
-    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:1000;display:flex;align-items:center;justify-content:center;';
-
-    // 根据鱼饵类型设置名称和颜色
-    let baitName, multiplierText, titleColor, effectText;
-    if (baitType === 'legend') {
-      baitName = '传说鱼饵';
-      multiplierText = '10倍';
-      titleColor = '#FFD700';
-      effectText = '变大10倍';
-    } else if (baitType === 'magic') {
-      baitName = '神奇鱼饵';
-      multiplierText = '2倍';
-      titleColor = '#7DCFFF';
-      effectText = '变大2倍';
-    } else if (baitType === 'shrink') {
-      baitName = '缩小鱼饵';
-      multiplierText = '1/2';
-      titleColor = '#B19CD9';
-      effectText = '缩小到1/2';
-    } else {
-      baitName = '还原鱼饵';
-      multiplierText = '1倍';
-      titleColor = '#77DD77';
-      effectText = '还原到1倍';
-    }
-
-    // 生成鱼的选项HTML
-    let fishOptionsHTML = '';
-    fishes.forEach((f, index) => {
-      const currentScale = 1 + f.feedCount * 0.15;
-      const newScale = baitType === 'restore' ? 1 : currentScale * multiplier;
-      const arrow = baitType === 'restore' ? '→ 1.0x' : `→ ${newScale.toFixed(1)}x`;
-      fishOptionsHTML += `<div class="special-bait-fish-item" onclick="applySpecialBait(${index}, ${multiplier}, '${baitEmoji}', '${baitType}')" style="padding:10px;margin:8px 0;background:rgba(255,255,255,0.1);border-radius:10px;cursor:pointer;text-align:center;">
-        <div style="font-size:32px;margin-bottom:5px;">${f.type}</div>
-        <div style="font-size:12px;opacity:0.8;">当前: ${currentScale.toFixed(1)}x ${arrow}</div>
-      </div>`;
-    });
-
-    overlay.innerHTML = `
-      <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:30px;border-radius:20px;color:#fff;width:320px;max-height:450px;overflow-y:auto;text-align:center;">
-        <div style="font-size:48px;margin-bottom:15px;">${baitEmoji}</div>
-        <div style="font-size:20px;font-weight:bold;margin-bottom:10px;color:${titleColor};">${baitName}</div>
-        <div style="font-size:14px;opacity:0.8;margin-bottom:20px;">选择一条鱼使其<strong>${effectText}</strong></div>
-        <div style="max-height:300px;overflow-y:auto;">
-          ${fishOptionsHTML}
-        </div>
-        <button onclick="document.getElementById('specialBaitOverlay').remove()" style="margin-top:15px;width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
-      </div>
-    `;
-
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-    document.body.appendChild(overlay);
-  }
-
-  // 应用特殊鱼饵效果
-  function applySpecialBait(fishIndex, multiplier, baitEmoji, baitType) {
-    if (fishIndex < 0 || fishIndex >= fishes.length) return;
-
-    const targetFish = fishes[fishIndex];
-    const fishEl = document.getElementById(targetFish.id);
-
-    if (fishEl) {
-      let newScale;
-      let toastBg, toastMsg;
-
-      if (baitType === 'restore') {
-        // 还原鱼饵：恢复到1倍
-        newScale = 1;
-        targetFish.feedCount = 0;
-        toastBg = 'linear-gradient(135deg,#77DD77 0%,#28a745 100%)';
-        toastMsg = '鱼儿还原到 <strong>1倍</strong>！';
-      } else {
-        // 其他鱼饵：乘以倍率
-        const currentScale = 1 + targetFish.feedCount * 0.15;
-        newScale = currentScale * multiplier;
-        targetFish.feedCount = Math.round((newScale - 1) / 0.15);
-
-        if (baitType === 'legend') {
-          toastBg = 'linear-gradient(135deg,#FFD700 0%,#FFA500 100%)';
-          toastMsg = `鱼儿变大 <strong>10倍</strong>！`;
-        } else if (baitType === 'magic') {
-          toastBg = 'linear-gradient(135deg,#7DCFFF 0%,#007AFF 100%)';
-          toastMsg = `鱼儿变大 <strong>2倍</strong>！`;
-        } else {
-          toastBg = 'linear-gradient(135deg,#B19CD9 0%,#9370DB 100%)';
-          toastMsg = `鱼儿缩小到 <strong>1/2</strong>！`;
-        }
-      }
-
-      // 应用变换效果
-      fishEl.style.transform = `scale(${newScale})`;
-
-      // 显示成功提示
-      const toast = document.createElement('div');
-      toast.style.cssText = `position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:${toastBg};color:#fff;padding:20px 30px;border-radius:15px;font-size:16px;z-index:9999;text-align:center;box-shadow:0 0 30px rgba(0,0,0,0.3);`;
-      toast.innerHTML = `${baitEmoji} ${toastMsg}<br><span style="font-size:24px;margin-top:10px;display:block;">${targetFish.type}</span>`;
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 2000);
-    }
-
-    // 关闭弹窗
-    const overlay = document.getElementById('specialBaitOverlay');
-    if (overlay) overlay.remove();
-
-    // 记录特殊鱼饵使用次数
-    if (baitType === 'legend') stats.legendBaitUsed++;
-    else if (baitType === 'magic') stats.magicBaitUsed++;
-    else if (baitType === 'shrink') stats.shrinkBaitUsed++;
-    else if (baitType === 'restore') stats.restoreBaitUsed++;
-
-    saveGameDataToDB();
-    stats.successfulFeeds++;
-    checkAchievements();
-  }
-
   // 清理鱼缸
   function cleanTank() {
     // 分离收藏和非收藏的鱼
@@ -870,78 +760,18 @@
     }
 
     stats.cleanCount++; // 记录清理次数
-    const tank = document.getElementById('tankWater');
 
-    // 清理所有非收藏的鱼
+    // 退出投喂模式：同时清掉鱼饵和碰撞检测循环
+    if (isFeedingMode) exitFeedingMode();
+
+    // 只移除非收藏鱼的元素；收藏鱼保留原 DOM（体型、礼物信息、事件绑定都在上面，重建会丢）
     normalFish.forEach(fish => {
       const fishEl = document.getElementById(fish.id);
-      if (fishEl) {
-        fishEl.style.opacity = '0';
-        setTimeout(() => {
-          if (fishEl.parentNode) {
-            fishEl.parentNode.removeChild(fishEl);
-          }
-        }, 300);
-      }
-    });
-
-    // 清理所有收藏鱼在鱼缸中的元素（但保留数据）
-    collectedFish.forEach(fish => {
-      const fishEl = document.getElementById(fish.id);
-      if (fishEl) {
-        fishEl.style.opacity = '0';
-        setTimeout(() => {
-          if (fishEl.parentNode) {
-            fishEl.parentNode.removeChild(fishEl);
-          }
-        }, 300);
-      }
-    });
-    // 重置fishes数组，重新只放入收藏的鱼
-    fishes = [];
-    collectedFish.forEach(f => {
-      fishes.push(f);
-    });
-
-    // 重新渲染收藏的鱼
-    collectedFish.forEach(f => {
-      const fishEl = document.createElement('div');
-      fishEl.className = 'fish';
-      const isSpecialFish = f.isSpecial || (f.type && f.type.startsWith('assets/'));
-      if (isSpecialFish) {
-        fishEl.style.width = '50px';
-        fishEl.style.height = '50px';
-        const img = document.createElement('img');
-        img.src = f.type;
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.pointerEvents = 'none';
-        fishEl.appendChild(img);
-      } else {
-        fishEl.textContent = f.type;
-      }
-      fishEl.style.left = f.x + 'px';
-      fishEl.style.top = f.y + 'px';
-      fishEl.style.cursor = 'pointer';
+      if (!fishEl) return;
       fishEl.style.opacity = '0';
-      const oldId = f.id;
-      fishEl.id = 'fish-' + fishIdCounter++;
-      f.id = fishEl.id;
-      fishEl.onclick = () => petFish(fishEl.id);
-      tank.appendChild(fishEl);
-      setupCollectionLongPress(fishEl, fishEl.id);
-      setTimeout(() => {
-        fishEl.style.opacity = '1';
-      }, 50);
+      setTimeout(() => fishEl.remove(), 300);
     });
-
-    // 清理所有鱼饵
-    const foods = tank.querySelectorAll('[id^="food-"]');
-    foods.forEach(food => {
-      if (food.parentNode) {
-        food.parentNode.removeChild(food);
-      }
-    });
+    fishes = collectedFish;
 
     // 清理所有水草
     plants.forEach(plant => {
