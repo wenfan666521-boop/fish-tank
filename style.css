@@ -38,7 +38,9 @@
       transition: transform 0.35s ease;
     }
     .app-container.dock-open .tank-header { transform: none; }
-    .title-icon { width: 20px; height: 20px; color: var(--ink); flex: none; }
+    .title-icon { width: 22px; height: 22px; color: var(--ink); flex: none; }
+    /* 用户新画的鱼是黑色墨线，标题条为深色底，反白显示 */
+    .title-icon--fish { filter: brightness(0) invert(1); }
     .tank-title {
       font-size: 17px; font-weight: 700; color: var(--ink);
       letter-spacing: 2px; cursor: pointer; user-select: none;
@@ -268,12 +270,13 @@
       position: relative;
       width: 54px; height: 54px; flex: none;
       border: none; cursor: pointer;
-      background: url('assets/ui/disc-paper.png') center / cover no-repeat;
+      background: url('assets/ui/btn-paper.png') center / cover no-repeat;
       color: var(--paper-ink);
       display: grid; place-items: center; padding: 0;
       transition: filter 0.25s, transform 0.25s;
     }
     .dock-btn svg, .dock-toggle svg { width: 26px; height: 26px; transition: transform 0.3s ease; }
+    .dock-btn img { width: 30px; height: 30px; }
     .dock-btn:hover { filter: brightness(1.08); transform: translateY(-1px) }
     .dock-btn:active { transform: scale(0.94); }
     .dock-btn:disabled { filter: saturate(0.45) brightness(0.82); cursor: default; transform: none; }
