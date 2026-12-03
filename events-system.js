@@ -183,83 +183,75 @@
     return true;
   }
 
-  // 离线奖励弹窗
+  // 离线奖励弹窗（羊皮纸 + 星光时间线）
   function showOfflineRewardModal(events, totalGifts, offlineStart) {
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:10000;display:flex;align-items:center;justify-content:center;';
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);border:2px solid #38bdf8;border-radius:20px;padding:30px;max-width:360px;width:90%;text-align:center;color:#fff;box-shadow:0 0 30px rgba(56,189,248,0.3);';
     const elapsed = Date.now() - offlineStart;
     const totalMinutes = Math.floor(elapsed / 60000);
     const hours = Math.floor(totalMinutes / 60);
     const mins = totalMinutes % 60;
     const timeStr = hours > 0 ? hours + ' 小时 ' + mins + ' 分钟' : mins + ' 分钟';
-    panel.innerHTML = `
-      <div style="font-size:20px;font-weight:bold;margin-bottom:20px;">⏰ 你离开了 ${timeStr}</div>
-      <div style="max-height:300px;overflow-y:auto;text-align:left;margin-bottom:16px;padding-left:20px;position:relative;">
-        <div style="position:absolute;left:7px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,#38bdf8,#0284c7);border-radius:1px;"></div>
+
+    const { overlay, body, close } = paperModal({ title: '你回来了', width: 340, zClass: 'modal-overlay--high', bodyStyle: 'text-align:center;' });
+    overlay.id = 'offlineRewardOverlay';
+
+    body.innerHTML = `
+      <div style="font-size:13px;color:var(--paper-ink-dim);margin-bottom:14px;">你离开了 ${timeStr}</div>
+      <div style="max-height:260px;overflow-y:auto;text-align:left;margin-bottom:14px;padding-left:20px;position:relative;">
+        <div style="position:absolute;left:7px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,#b8762f,#8a5a1e);border-radius:1px;"></div>
         ${events.slice().sort((a, b) => new Date(a.triggeredAt) - new Date(b.triggeredAt)).map(e => {
           const t = new Date(e.triggeredAt);
           const timeStr = t.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
-          return `<div style="position:relative;padding-left:20px;margin-bottom:12px;">
-            <div style="position:absolute;left:-7px;top:2px;width:12px;height:12px;background:#38bdf8;border-radius:50%;border:2px solid #1a1a2e;"></div>
-            <div style="background:rgba(56,189,248,0.1);border-radius:10px;padding:10px 12px;border:1px solid rgba(56,189,248,0.3);">
+          return `<div style="position:relative;padding-left:18px;margin-bottom:10px;">
+            <div style="position:absolute;left:-7px;top:4px;width:12px;height:12px;background:#d99a4e;border-radius:50%;border:2px solid #f6ead2;"></div>
+            <div style="background:rgba(90,60,30,0.10);border-radius:10px;padding:10px 12px;border:1.5px solid rgba(138,98,56,0.3);">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:16px;">${e.emoji} ${e.name}</span>
-                <span style="color:gold;font-size:12px;">+${e.reward} 🎁</span>
+                <span style="font-size:14px;color:var(--paper-ink);">${e.emoji} ${e.name}</span>
+                <span style="color:#a1741c;font-size:12px;font-weight:bold;">+${e.reward} 礼物</span>
               </div>
-              <div style="font-size:11px;opacity:0.5;margin-top:2px;">${timeStr}</div>
+              <div style="font-size:11px;color:var(--paper-ink-dim);margin-top:2px;">${timeStr}</div>
             </div>
           </div>`;
         }).join('')}
       </div>
-      <div style="font-size:11px;opacity:0.5;margin-bottom:14px;">📜 去菜单「事件日志」查看详情</div>
-      <button id="offlineRewardConfirmBtn" style="background:linear-gradient(135deg,#38bdf8,#0284c7);border:none;border-radius:25px;padding:12px 40px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;">${totalGifts > 0 ? '收下礼物 ✨' : '知道了'}</button>
+      <div style="font-size:11px;color:var(--paper-ink-dim);margin-bottom:12px;">去菜单「事件日志」查看详情</div>
+      <button id="offlineRewardConfirmBtn" class="paper-btn paper-btn--primary" style="padding:11px 36px;font-size:15px;border-radius:22px;">${totalGifts > 0 ? '收下礼物 ✨' : '知道了'}</button>
     `;
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
     document.getElementById('offlineRewardConfirmBtn').onclick = () => {
-      document.body.removeChild(overlay);
+      close();
       saveGameDataToDB();
     };
-    overlay.onclick = (e) => { if (e.target === overlay) { document.body.removeChild(overlay); saveGameDataToDB(); } };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) { close(); saveGameDataToDB(); } });
   }
 
-  // 事件日志页面
+  // 事件日志页面（羊皮纸手账）
   function showOfflineEventLog() {
     const existing = document.getElementById('eventLogOverlay');
     if (existing) { existing.remove(); return; }
-    const overlay = document.createElement('div');
-    overlay.id = 'eventLogOverlay';
-    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;';
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:#071c33;border:2px solid #38bdf8;border-radius:20px;padding:25px;max-width:400px;width:90%;max-height:80vh;display:flex;flex-direction:column;color:#fff;';
     const unreadCount = offlineEventLog.filter(e => !e.read).length;
-    panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-        <div style="font-size:18px;font-weight:bold;">📜 事件日志${unreadCount ? ` <span style="background:red;border-radius:10px;padding:2px 8px;font-size:12px;">${unreadCount}</span>` : ''}</div>
-        <div style="font-size:20px;cursor:pointer;color:#aaa;" onclick="document.body.removeChild(document.getElementById('eventLogOverlay'));">✕</div>
-      </div>
-      <div style="flex:1;overflow-y:auto;">
-        ${offlineEventLog.length === 0 ? '<div style="text-align:center;opacity:0.5;padding:40px 0;">还没有记录</div>' :
-          offlineEventLog.slice().sort((a, b) => new Date(a.triggeredAt) - new Date(b.triggeredAt)).map(e => `
-            <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:12px;margin-bottom:8px;${!e.read ? 'border-left:3px solid gold;' : ''}">
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                <span style="font-size:16px;">${e.emoji} ${e.name}</span>
-                <span style="font-size:12px;opacity:0.5;">${new Date(e.triggeredAt).toLocaleString('zh-CN')}</span>
-              </div>
-              <div style="font-size:13px;opacity:0.8;white-space:pre-line;">${e.description}</div>
-              ${e.reward > 0 ? `<div style="color:gold;font-size:12px;margin-top:4px;">+${e.reward} 🎁</div>` : ''}
+
+    const { overlay, body } = paperModal({ title: '事件日志', width: 360, zClass: 'modal-overlay--high' });
+    overlay.id = 'eventLogOverlay';
+
+    const entries = offlineEventLog.length === 0
+      ? '<div style="text-align:center;color:var(--paper-ink-dim);padding:36px 0;">还没有记录</div>'
+      : offlineEventLog.slice().sort((a, b) => new Date(a.triggeredAt) - new Date(b.triggeredAt)).map(e => `
+          <div style="background:rgba(90,60,30,0.08);border:1.5px solid rgba(90,60,30,0.2);border-radius:12px;padding:11px 13px;margin-bottom:8px;${!e.read ? 'border-left:3px solid #b8762f;' : ''}">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:14px;color:var(--paper-ink);">${e.emoji} ${e.name}</span>
+              <span style="font-size:11px;color:var(--paper-ink-dim);">${new Date(e.triggeredAt).toLocaleString('zh-CN')}</span>
             </div>
-          `).join('')}
-      </div>
-      <div style="margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px;opacity:0.5;text-align:center;">
-        共触发 ${offlineStats.totalTriggered} 次 | 累计获得 ${offlineStats.totalRewards} 🎁 | 传说事件 ${offlineStats.legendaryCount} 次
+            <div style="font-size:13px;color:var(--paper-ink);white-space:pre-line;">${e.description}</div>
+            ${e.reward > 0 ? `<div style="color:#a1741c;font-size:12px;font-weight:bold;margin-top:4px;">+${e.reward} 礼物</div>` : ''}
+          </div>
+        `).join('');
+
+    body.innerHTML = `
+      <div style="font-size:12px;color:var(--paper-ink-dim);margin-bottom:10px;">${unreadCount ? `<span style="background:#b8432f;color:#ffe9dd;border-radius:10px;padding:1px 8px;font-size:11px;">${unreadCount} 条未读</span>` : ''}</div>
+      <div style="max-height:44vh;overflow-y:auto;">${entries}</div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--paper-line);font-size:11px;color:var(--paper-ink-dim);text-align:center;">
+        共触发 ${offlineStats.totalTriggered} 次 | 累计获得 ${offlineStats.totalRewards} 礼物 | 传说事件 ${offlineStats.legendaryCount} 次
       </div>
     `;
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
-    overlay.onclick = (e) => { if (e.target === overlay) document.body.removeChild(overlay); };
     markEventsAsRead();
     renderOfflineUnreadBadge();
   }

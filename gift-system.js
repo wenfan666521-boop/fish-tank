@@ -243,7 +243,7 @@
     giftPanel.innerHTML = `
       <span class="gift-close" onclick="closeGiftPanel()">✕</span>
       <h3>💫 祈祷祝福</h3>
-      <div id="giftCountDisplay" style="text-align:center;margin-bottom:15px;padding:8px;background:rgba(255,255,255,0.1);border-radius:10px;font-size:12px;color:rgba(255,255,255,0.8);">剩余礼物:${giftCount} 个</div>
+      <div id="giftCountDisplay" style="text-align:center;margin-bottom:15px;padding:8px;background:rgba(90,60,30,0.10);border-radius:10px;font-size:12px;color:var(--paper-ink);">剩余礼物:${giftCount} 个</div>
       <div class="gift-section">
         <input type="text" id="giftSenderName" placeholder="你的名字">
         <textarea id="giftBlessing" placeholder="输入祝福语" maxlength="200"></textarea>
@@ -256,8 +256,8 @@
           <div id="loadingBlessing" style="font-size:12px;opacity:0.8;"></div>
           <div style="font-size:10px;opacity:0.6;margin-top:10px;">语义分析中...</div>
         </div>
-        <div style="width:100%;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;margin:15px 0;">
-          <div id="loadingProgress" style="width:0%;height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:2px;transition:width 0.3s ease;"></div>
+        <div style="width:100%;height:4px;background:rgba(90,60,30,0.18);border-radius:2px;margin:15px 0;">
+          <div id="loadingProgress" style="width:0%;height:100%;background:linear-gradient(90deg,#d99a4e,#b8762f);border-radius:2px;transition:width 0.3s ease;"></div>
         </div>
       </div>
       <div id="giftResult" class="gift-section" style="display:none;">
@@ -269,7 +269,7 @@
         </div>
         <div style="display:flex;gap:10px;margin-top:15px;">
           <button id="addToMyTankBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#34c759 0%,#28a745 100%);color:#fff;cursor:pointer;font-size:14px;">🏠 放入鱼缸</button>
-          <button id="sendToFriendBtn" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">📤 送给朋友</button>
+          <button id="sendToFriendBtn" class="paper-btn paper-btn--primary" style="flex:1;">送给朋友</button>
         </div>
         <div id="giftCodeDisplay" class="gift-code-display" style="display:none;margin-top:15px;"></div>
       </div>
@@ -307,10 +307,10 @@
     // 构建开发者模式部分
     let devSectionHTML = '';
     if (devModeUnlocked) {
-      devSectionHTML = '<div style="margin-top:15px;padding-top:15px;border-top:1px dashed rgba(255,255,255,0.2);">' +
-        '<div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:8px;">🔧 开发者模式 · 无限兑换</div>' +
-        '<input type="text" id="devCodeInput" placeholder="输入测试口令" style="width:100%;padding:8px;border:none;border-radius:8px;background:rgba(255,255,255,0.1);color:#fff;margin-bottom:8px;box-sizing:border-box;">' +
-        '<button id="confirmDevBtn" style="width:100%;padding:8px;border:none;border-radius:8px;background:rgba(100,100,100,0.5);color:#fff;cursor:pointer;font-size:12px;">兑换 (+' + DEV_REWARD_AMOUNT + '礼物)</button>' +
+      devSectionHTML = '<div style="margin-top:15px;padding-top:15px;border-top:1px dashed rgba(90,60,30,0.3);">' +
+        '<div style="font-size:11px;color:var(--paper-ink-dim);margin-bottom:8px;">开发者模式 · 无限兑换</div>' +
+        '<input type="text" id="devCodeInput" class="paper-input" placeholder="输入测试口令" style="margin-bottom:8px;">' +
+        '<button id="confirmDevBtn" class="paper-btn" style="width:100%;padding:8px;font-size:12px;">兑换 (+' + DEV_REWARD_AMOUNT + '礼物)</button>' +
         '</div>';
     }
 
@@ -333,7 +333,7 @@
       '</div>' +
       devSectionHTML;
 
-    overlay.innerHTML = '<div class="gift-panel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:380px;max-width:90%;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' + panelHTML + '</div>';
+    overlay.innerHTML = '<div class="gift-panel">' + panelHTML + '</div>';
 
     document.body.appendChild(overlay);
 
@@ -649,7 +649,8 @@
 
     // 创建复制按钮
     const copyBtn = document.createElement('button');
-    copyBtn.style.cssText = 'width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;margin-top:10px;';
+    copyBtn.className = 'paper-btn paper-btn--primary';
+    copyBtn.style.cssText = 'width:100%;padding:11px;margin-top:10px;';
     copyBtn.textContent = '复制代码';
     copyBtn.onclick = () => {
       const copyText = '送你一个礼物,粘贴口令代码去领取吧~【' + giftCode + '】';
@@ -680,20 +681,11 @@
 
   // 显示祝福弹窗
   function showBlessingPopup(sender, blessing) {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay modal-overlay--top';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-
-    const popup = document.createElement('div');
-    popup.style.cssText = 'background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);padding:30px;border-radius:20px;color:#fff;width:340px;text-align:center;';
-    popup.innerHTML = `
-      <div style="font-size:48px;margin-bottom:15px;">🎉</div>
-      <div style="font-size:18px;font-weight:700;margin-bottom:10px;">收到祝福!</div>
-      <div style="font-size:14px;margin-bottom:15px;">${escapeHtml(sender)} 的祝福</div>
-      <div style="font-size:12px;opacity:0.9;line-height:1.5;margin-bottom:20px;">${escapeHtml(blessing)}</div>
-      <button onclick="this.parentNode.parentNode.remove()" style="padding:12px 30px;border:none;border-radius:25px;background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;font-size:14px;">谢谢</button>
+    const { body, close } = paperModal({ title: '收到祝福', width: 320, zClass: 'modal-overlay--top', bodyStyle: 'text-align:center;' });
+    body.innerHTML = `
+      <div style="font-size:44px;margin-bottom:12px;">🎉</div>
+      <div style="font-size:14px;margin-bottom:14px;">${escapeHtml(sender)} 的祝福</div>
+      <div style="font-size:13px;line-height:1.6;margin-bottom:18px;color:#6d4a26;">${escapeHtml(blessing)}</div>
+      <button class="paper-btn paper-btn--primary" style="padding:10px 30px;border-radius:20px;" onclick="this.closest('.modal-overlay').remove()">谢谢</button>
     `;
-
-    overlay.appendChild(popup);
-    document.body.appendChild(overlay);
   }

@@ -31,6 +31,30 @@ function pickFirstGrapheme(text) {
   return Array.from(s)[0];
 }
 
+// ==================== 羊皮纸弹窗骨架 ====================
+// 所有面板类弹窗的统一外壳：撕边面板底图 + 标题纸带 + 关闭钮。
+// bodyHTML 由调用方填充（注意在纸面上用墨色系内联样式，别再用白色系）。
+// 返回 { overlay, body, close }。
+function paperModal({ title = '', bodyHTML = '', width = 340, zClass = '', bodyStyle = '', onClose } = {}) {
+  const overlay = document.createElement('div');
+  overlay.className = ('modal-overlay ' + zClass).trim();
+
+  const panel = document.createElement('div');
+  panel.className = 'paper-panel';
+  if (width) panel.style.width = width + 'px';
+  panel.innerHTML =
+    '<button class="paper-close" title="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
+    (title ? '<div class="paper-ribbon"><span>' + escapeHtml(title) + '</span></div>' : '') +
+    '<div class="paper-body"' + (bodyStyle ? ' style="' + bodyStyle + '"' : '') + '>' + bodyHTML + '</div>';
+
+  overlay.appendChild(panel);
+  const close = () => { overlay.remove(); if (onClose) onClose(); };
+  panel.querySelector('.paper-close').onclick = close;
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.body.appendChild(overlay);
+  return { overlay, body: panel.querySelector('.paper-body'), close };
+}
+
 // ==================== 常量与全局状态 ====================
 const fishTypes = ['🐠', '🐟', '🦈', '🐙', '🦑', '🦀', '🦐', '🐚'];
 const plantTypes = ['🍀', '🌱', '🌿', '🪸'];
@@ -482,22 +506,16 @@ function loadBackgroundFromDB() {
 
 // 显示存档管理面板
 function showSavePanel() {
-  const overlay = document.createElement('div');
+  const { overlay, body, close } = paperModal({ title: '存档管理', width: 280 });
   overlay.id = 'savePanelOverlay';
-  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;';
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-  overlay.innerHTML = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
-      '<div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">📦 存档管理</div>' +
+  body.innerHTML =
       '<div style="display:flex;flex-direction:column;gap:10px;">' +
-      '<button onclick="exportSave()" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">📤 导出存档</button>' +
-      '<button onclick="document.getElementById(\'saveFileInput\').click()" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">📥 导入存档</button>' +
+      '<button class="paper-btn" onclick="exportSave()">导出存档</button>' +
+      '<button class="paper-btn" onclick="document.getElementById(\'saveFileInput\').click()">导入存档</button>' +
       '</div>' +
-      '<button onclick="document.getElementById(\'savePanelOverlay\').remove()" style="margin-top:20px;width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>' +
-      '<input type="file" id="saveFileInput" accept=".json" style="display:none;" onchange="importSave(this.files[0])">' +
-      '</div>';
-
-  document.body.appendChild(overlay);
+      '<button class="paper-btn" style="margin-top:18px;width:100%;" onclick="document.getElementById(\'savePanelOverlay\').remove()">关闭</button>' +
+      '<input type="file" id="saveFileInput" accept=".json" style="display:none;" onchange="importSave(this.files[0])">';
 }
 
 // 导出存档（支持多鱼缸）

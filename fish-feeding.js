@@ -267,47 +267,38 @@
     const fishIcon = isSpecialFishType(fishData.type)
       ? '<img src="' + escapeHtml(fishData.type) + '" style="width:36px;height:36px;vertical-align:middle;">'
       : escapeHtml(fishData.type);
-    const giftTag = isGift ? '<span style="margin-left:8px;font-size:12px;opacity:0.6;">🎁礼物鱼</span>' : '';
+    const giftTag = isGift ? '<span style="margin-left:8px;font-size:12px;color:var(--paper-ink-dim);">礼物鱼</span>' : '';
 
-    const overlay = document.createElement('div');
+    const { overlay, body, close } = paperModal({ width: 280 });
     overlay.id = 'fishCollectionMenuOverlay';
-    overlay.className = 'modal-overlay';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    var btn1, btn2;
+    var btn1;
     if (isCollected) {
-      btn1 = '<button onclick="uncollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 取消收藏</button>';
+      btn1 = '<button class="paper-btn" style="padding:11px 18px;font-weight:bold;" onclick="uncollectFish(\'' + fishId + '\');this.closest(\'.modal-overlay\').remove();">取消收藏</button>';
     } else {
-      btn1 = '<button onclick="confirmCollectFish(\'' + fishId + '\');this.parentNode.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#f472b6 0%,#fb7185 100%);color:#fff;cursor:pointer;font-size:14px;font-weight:bold;">⭐ 收藏</button>';
+      btn1 = '<button class="paper-btn" style="padding:11px 18px;font-weight:bold;background:linear-gradient(165deg,#e88fa8 0%,#d05c78 100%);color:#fff2f5;border-color:#a4402e;" onclick="confirmCollectFish(\'' + fishId + '\');this.closest(\'.modal-overlay\').remove();">收藏</button>';
     }
-    btn2 = '<button onclick="confirmDeleteFish(\'' + fishId + '\');this.parentNode.parentNode.remove();" style="padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff6b6b 0%,#ee5a5a 100%);color:#fff;cursor:pointer;font-size:14px;">🗑️ 删除</button>';
+    var btn2 = '<button class="paper-btn paper-btn--danger" style="padding:11px 18px;" onclick="confirmDeleteFish(\'' + fishId + '\');document.getElementById(\'fishCollectionMenuOverlay\').remove()">删除</button>';
 
-    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
-    html += '<div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:20px;">' + fishIcon + giftTag + '</div>';
-    html += '<div style="display:flex;flex-direction:column;gap:10px;">' + btn1 + btn2;
-    html += '<button onclick="this.parentNode.parentNode.parentNode.remove()" style="padding:10px 20px;border:none;border-radius:10px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);cursor:pointer;font-size:13px;">关闭</button>';
-    html += '</div></div>';
-    overlay.innerHTML = html;
-
-    document.body.appendChild(overlay);
+    body.innerHTML =
+      '<div style="text-align:center;font-size:15px;font-weight:bold;margin-bottom:16px;">' + fishIcon + giftTag + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;">' + btn1 + btn2 +
+      '<button class="paper-btn" style="padding:8px 16px;opacity:0.75;" onclick="document.getElementById(\'fishCollectionMenuOverlay\').remove()">关闭</button>' +
+      '</div>';
   }
 
   // 确认收藏（弹出输入名字/描述的框）
   function confirmCollectFish(fishId) {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay modal-overlay--top';
+    const { overlay, body } = paperModal({ title: '收藏这条鱼', width: 280, zClass: 'modal-overlay--top' });
 
-    var html = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">';
-    html += '<div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:15px;">⭐ 收藏这条鱼</div>';
-    html += '<input type="text" id="collectNameInput" placeholder="给鱼起个名字（选填）" maxlength="20" style="width:100%;padding:10px 12px;border:none;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;font-size:14px;box-sizing:border-box;margin-bottom:10px;outline:none;">';
-    html += '<textarea id="collectDescInput" placeholder="描述（选填，最多100字）" maxlength="100" rows="2" style="width:100%;padding:10px 12px;border:none;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;font-size:14px;resize:none;box-sizing:border-box;margin-bottom:15px;outline:none;"></textarea>';
-    html += '<div style="display:flex;gap:10px;">';
-    html += '<button id="cancelCollectBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:13px;">取消</button>';
-    html += '<button id="confirmCollectBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#f472b6 0%,#fb7185 100%);color:#fff;cursor:pointer;font-size:13px;font-weight:bold;">确认</button>';
-    html += '</div></div>';
-    overlay.innerHTML = html;
+    body.innerHTML =
+      '<input type="text" id="collectNameInput" class="paper-input" placeholder="给鱼起个名字（选填）" maxlength="20" style="margin-bottom:10px;">' +
+      '<textarea id="collectDescInput" class="paper-input" placeholder="描述（选填，最多100字）" maxlength="100" rows="2" style="resize:none;margin-bottom:15px;"></textarea>' +
+      '<div style="display:flex;gap:10px;">' +
+      '<button id="cancelCollectBtn" class="paper-btn" style="flex:1;font-size:13px;">取消</button>' +
+      '<button id="confirmCollectBtn" class="paper-btn" style="flex:1;font-size:13px;font-weight:bold;background:linear-gradient(165deg,#e88fa8 0%,#d05c78 100%);color:#fff2f5;border-color:#a4402e;">确认</button>' +
+      '</div>';
 
-    document.body.appendChild(overlay);
     document.getElementById('collectNameInput').focus();
 
     // 用闭包绑定，不依赖 onclick 字符串

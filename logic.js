@@ -366,31 +366,20 @@
       tanks = allTanks;
       updateTankTitle();
 
-      const overlay = document.createElement('div');
+      const { overlay, body, close } = paperModal({ title: '鱼缸列表', width: 350 });
       overlay.id = 'tankSelectorOverlay';
-      overlay.className = 'modal-overlay';
-      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-      const panel = document.createElement('div');
-      panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;max-height:80vh;overflow-y:auto;';
-
-      const makeButton = (label, cssText, onclick) => {
+      const makeButton = (label, cls, onclick) => {
         const btn = document.createElement('button');
-        btn.style.cssText = cssText;
+        btn.className = 'paper-btn' + (cls ? ' ' + cls : '');
+        btn.style.cssText = 'padding:6px 12px;font-size:12px;';
         btn.textContent = label;
         btn.onclick = onclick;
         return btn;
       };
-      const smallBtnCss = (bg, color) => `padding:6px 12px;border:none;border-radius:8px;background:${bg};color:${color};cursor:pointer;font-size:12px;`;
-      const bigBtnCss = (bg) => `flex:1;padding:12px;border:none;border-radius:10px;background:${bg};color:#fff;cursor:pointer;font-size:14px;`;
-
-      const title = document.createElement('div');
-      title.style.cssText = 'font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;';
-      title.textContent = '🐠 鱼缸列表';
-      panel.appendChild(title);
 
       const list = document.createElement('div');
-      list.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:20px;';
+      list.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-bottom:16px;';
 
       tanks.forEach(tank => {
         const isCurrent = tank.id === currentTankId;
@@ -398,32 +387,32 @@
         const createdAt = new Date(tank.createdAt).toLocaleDateString();
 
         const card = document.createElement('div');
-        card.style.cssText = `padding:15px;border-radius:12px;background:${isCurrent ? 'rgba(102,126,234,0.3)' : 'rgba(255,255,255,0.1)'};margin-bottom:10px;border:${isCurrent ? '2px solid #667eea' : '2px solid transparent'};`;
+        card.style.cssText = `padding:13px 14px;border-radius:12px;background:${isCurrent ? 'rgba(184,118,47,0.16)' : 'rgba(90,60,30,0.08)'};margin-bottom:2px;border:${isCurrent ? '2px solid #b8762f' : '1.5px solid rgba(90,60,30,0.22)'};`;
 
         const head = document.createElement('div');
         head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;cursor:pointer;';
         head.onclick = () => switchTank(tank.id);
 
         const name = document.createElement('span');
-        name.style.cssText = 'font-weight:bold;font-size:16px;';
-        name.textContent = `${isCurrent ? '📍 ' : ''}${tank.name ?? '未命名鱼缸'}`;
+        name.style.cssText = 'font-weight:bold;font-size:15px;';
+        name.textContent = `${isCurrent ? '〔当前〕' : ''}${tank.name ?? '未命名鱼缸'}`;
 
         const count = document.createElement('span');
-        count.style.cssText = 'font-size:12px;opacity:0.7;';
-        count.textContent = `🐟 ${fishCount} 条鱼`;
+        count.style.cssText = 'font-size:12px;color:var(--paper-ink-dim);';
+        count.textContent = `${fishCount} 条鱼`;
 
         head.appendChild(name);
         head.appendChild(count);
 
         const created = document.createElement('div');
-        created.style.cssText = 'font-size:11px;opacity:0.5;margin-top:5px;margin-bottom:10px;';
+        created.style.cssText = 'font-size:11px;color:var(--paper-ink-dim);margin-top:5px;margin-bottom:10px;';
         created.textContent = `创建于 ${createdAt}`;
 
         const actions = document.createElement('div');
         actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
-        actions.appendChild(makeButton('✏️ 重命名', smallBtnCss('rgba(255,255,255,0.15)', '#fff'), () => showRenameTankPanel(tank.id)));
+        actions.appendChild(makeButton('✏️ 重命名', '', () => showRenameTankPanel(tank.id)));
         if (tanks.length > 1) {
-          actions.appendChild(makeButton('🗑️ 删除', smallBtnCss('rgba(255,107,107,0.3)', '#ff6b6b'), () => showDeleteTankConfirm(tank.id)));
+          actions.appendChild(makeButton('🗑️ 删除', 'paper-btn--danger', () => showDeleteTankConfirm(tank.id)));
         }
 
         card.appendChild(head);
@@ -432,16 +421,15 @@
         list.appendChild(card);
       });
 
-      panel.appendChild(list);
+      body.appendChild(list);
 
       const footer = document.createElement('div');
       footer.style.cssText = 'display:flex;gap:10px;';
-      footer.appendChild(makeButton('➕ 新建鱼缸', bigBtnCss('linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%)'), () => showCreateTankPanel()));
-      footer.appendChild(makeButton('关闭', bigBtnCss('rgba(255,255,255,0.1)'), () => overlay.remove()));
-      panel.appendChild(footer);
-
-      overlay.appendChild(panel);
-      document.body.appendChild(overlay);
+      footer.appendChild(makeButton('➕ 新建鱼缸', 'paper-btn--primary', () => { footer.style.display = 'none'; showCreateTankPanel(); }));
+      footer.appendChild(makeButton('关闭', '', () => close()));
+      footer.querySelector('button').style.flex = '1';
+      footer.lastChild.style.flex = '1';
+      body.appendChild(footer);
     }).catch(err => {
       console.error('[showTankSelector] 读取鱼缸列表失败:', err);
       showToast('读取鱼缸列表失败');
@@ -455,26 +443,18 @@
 
     document.getElementById('tankSelectorOverlay')?.remove();
 
-    const overlay = document.createElement('div');
+    const { overlay, body } = paperModal({ title: '重命名鱼缸', width: 330, zClass: 'modal-overlay--top' });
     overlay.id = 'renameTankOverlay';
-    overlay.className = 'modal-overlay modal-overlay--top';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
-
-    panel.innerHTML = `
-      <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">✏️ 重命名鱼缸</div>
-      <div style="font-size:14px;opacity:0.7;margin-bottom:15px;text-align:center;">当前名称：${escapeHtml(tank.name)}</div>
-      <input type="text" id="renameTankName" placeholder="请输入新的鱼缸名称" value="${escapeHtml(tank.name)}" style="width:100%;padding:15px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;margin-bottom:20px;font-size:14px;" />
+    body.innerHTML = `
+      <div style="font-size:13px;color:var(--paper-ink-dim);margin-bottom:12px;text-align:center;">当前名称：${escapeHtml(tank.name)}</div>
+      <input type="text" id="renameTankName" class="paper-input" placeholder="请输入新的鱼缸名称" value="${escapeHtml(tank.name)}" style="margin-bottom:16px;" />
       <div style="display:flex;gap:10px;">
-        <button onclick="renameTank('${tankId}')" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">确认</button>
-        <button onclick="document.getElementById('renameTankOverlay').remove();showTankSelector();" style="flex:1;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
+        <button class="paper-btn paper-btn--primary" style="flex:1;" onclick="renameTank('${tankId}')">确认</button>
+        <button class="paper-btn" style="flex:1;" onclick="document.getElementById('renameTankOverlay').remove();showTankSelector();">取消</button>
       </div>
     `;
 
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
     document.getElementById('renameTankName').focus();
     document.getElementById('renameTankName').select();
   }
@@ -491,53 +471,36 @@
 
     document.getElementById('tankSelectorOverlay')?.remove();
 
-    const overlay = document.createElement('div');
+    const { overlay, body } = paperModal({ title: '确认删除', width: 330, zClass: 'modal-overlay--top' });
     overlay.id = 'deleteTankOverlay';
-    overlay.className = 'modal-overlay modal-overlay--top';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
-
-    panel.innerHTML = `
-      <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">🗑️ 确认删除</div>
-      <div style="font-size:14px;text-align:center;margin-bottom:20px;line-height:1.6;">
-        确定要删除鱼缸「<span style="color:#667eea;font-weight:bold;">${escapeHtml(tank.name)}</span>」吗？<br>
-        <span style="color:#ff6b6b;opacity:0.8;">该鱼缸中的 ${tank.fishes?.length || 0} 条鱼将永久丢失！</span>
+    body.innerHTML = `
+      <div style="font-size:14px;text-align:center;margin-bottom:18px;line-height:1.7;">
+        确定要删除鱼缸「<span style="color:#8a5a1e;font-weight:bold;">${escapeHtml(tank.name)}</span>」吗？<br>
+        <span style="color:#a4402e;">该鱼缸中的 ${tank.fishes?.length || 0} 条鱼将永久丢失！</span>
       </div>
       <div style="display:flex;gap:10px;">
-        <button onclick="executeDeleteTank('${tankId}')" style="flex:1;padding:12px;border:none;border-radius:10px;background:#ff6b6b;color:#fff;cursor:pointer;font-size:14px;">确认删除</button>
-        <button onclick="document.getElementById('deleteTankOverlay').remove();showTankSelector();" style="flex:1;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
+        <button class="paper-btn paper-btn--danger" style="flex:1;" onclick="executeDeleteTank('${tankId}')">确认删除</button>
+        <button class="paper-btn" style="flex:1;" onclick="document.getElementById('deleteTankOverlay').remove();showTankSelector();">取消</button>
       </div>
     `;
-
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
   }
 
   // 显示新建鱼缸弹窗
   function showCreateTankPanel() {
     document.getElementById('tankSelectorOverlay')?.remove();
 
-    const overlay = document.createElement('div');
+    const { overlay, body } = paperModal({ title: '新建鱼缸', width: 330, zClass: 'modal-overlay--top' });
     overlay.id = 'createTankOverlay';
-    overlay.className = 'modal-overlay modal-overlay--top';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:350px;';
-
-    panel.innerHTML = `
-      <div style="font-size:20px;font-weight:bold;margin-bottom:20px;text-align:center;">🐠 新建鱼缸</div>
-      <input type="text" id="newTankName" placeholder="请输入鱼缸名称" value="鱼缸 ${tanks.length + 1}" style="width:100%;padding:15px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;margin-bottom:20px;font-size:14px;" />
+    body.innerHTML = `
+      <input type="text" id="newTankName" class="paper-input" placeholder="请输入鱼缸名称" value="鱼缸 ${tanks.length + 1}" style="margin-bottom:16px;" />
       <div style="display:flex;gap:10px;">
-        <button onclick="createNewTank()" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">创建</button>
-        <button onclick="document.getElementById('createTankOverlay').remove();showTankSelector();" style="flex:1;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">取消</button>
+        <button class="paper-btn paper-btn--primary" style="flex:1;" onclick="createNewTank()">创建</button>
+        <button class="paper-btn" style="flex:1;" onclick="document.getElementById('createTankOverlay').remove();showTankSelector();">取消</button>
       </div>
     `;
 
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
     document.getElementById('newTankName').focus();
     document.getElementById('newTankName').select();
   }
@@ -641,23 +604,15 @@
     const existing = document.getElementById('backgroundPanelOverlay');
     if (existing) existing.remove();
 
-    const overlay = document.createElement('div');
+    const { overlay, body } = paperModal({ title: '鱼缸背景', width: 300, bodyStyle: 'text-align:center;' });
     overlay.id = 'backgroundPanelOverlay';
-    overlay.className = 'modal-overlay';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
-    const panel = document.createElement('div');
-    panel.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:320px;text-align:center;';
-    panel.innerHTML = `
-      <div style="font-size:24px;margin-bottom:20px;">🖼️ 鱼缸背景</div>
+    body.innerHTML = `
       <input type="file" id="bgFileInput" accept="image/*" style="display:none;" onchange="handleBackgroundUpload(this.files[0])">
-      <button onclick="document.getElementById('bgFileInput').click()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;margin-bottom:10px;">📤 上传背景图片</button>
-      <button onclick="resetTankBackground()" style="width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;margin-bottom:10px;">🔄 恢复默认背景</button>
-      <button onclick="document.getElementById('backgroundPanelOverlay').remove()" style="width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
+      <button class="paper-btn paper-btn--primary" style="width:100%;margin-bottom:10px;" onclick="document.getElementById('bgFileInput').click()">上传背景图片</button>
+      <button class="paper-btn" style="width:100%;margin-bottom:10px;" onclick="resetTankBackground()">恢复默认背景</button>
+      <button class="paper-btn" style="width:100%;" onclick="document.getElementById('backgroundPanelOverlay').remove()">关闭</button>
     `;
-
-    overlay.appendChild(panel);
-    document.body.appendChild(overlay);
   }
 
   // 处理背景图片上传
@@ -702,102 +657,91 @@
     }
   }
 
-  // 显示菜单
+  // 显示菜单（羊皮纸面板 + 手绘风 SVG 图标）
   function showMenu() {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    const icons = {
+      trophy: '<path d="M7 4h10v4a5 5 0 0 1-10 0Z"/><path d="M7 5H4.5A2.5 2.5 0 0 0 7 9.5M17 5h2.5A2.5 2.5 0 0 1 17 9.5M12 13v3m-3.5 4h7m-6-4h5l1 4h-7Z"/>',
+      scroll: '<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5.5A1.5 1.5 0 0 1 6.5 4"/><path d="M9 9h7M9 13h7M9 17h4"/>',
+      star: '<path d="M12 4l2 4.8 5 .6-3.7 3.4 1 5-4.3-2.6-4.3 2.6 1-5L4 9.4l5-.6Z"/>',
+      lens: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>',
+      broom: '<path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-4.2 0L5 16.2a3 3 0 0 1 0-4.2Z"/><path d="M12 6l6 6M8 14l2.5 2.5"/>',
+      chest: '<rect x="4" y="9" width="16" height="10" rx="1.5"/><path d="M4 9c0-2.8 3.6-5 8-5s8 2.2 8 5M12 12v3m-2 0h4"/>',
+      gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 4.5v2.4M12 17.1v2.4M4.5 12h2.4M17.1 12h2.4M6.7 6.7l1.7 1.7M15.6 15.6l1.7 1.7M17.3 6.7l-1.7 1.7M8.4 15.6l-1.7 1.7"/>',
+    };
+    const row = (fn, svg, label, extra) =>
+      '<button class="paper-menu-row" onclick="' + fn + ';this.closest(\'.modal-overlay\').remove();">' + icon(svg) + '<span style="flex:1;text-align:left;">' + label + '</span>' + (extra || '') + '</button>';
 
-    overlay.innerHTML = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:280px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
-      '<div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">☰ 菜单</div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;">' +
-      '<button onclick="showAchievements();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🏆 成就列表</button>' +
-      '<button onclick="showOfflineEventLog();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;position:relative;">📜 事件日志 <span id="offlineUnreadBadge" style="display:none;background:red;border-radius:10px;padding:2px 6px;font-size:11px;vertical-align:middle;"></span></button>' +
-      '<button onclick="showCollectionList();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">📋 收藏列表</button>' +
-      '<button onclick="if(window.KLE_ITEMS){KLE_ITEMS.togglePanel();}this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🎒 寻物任务</button>' +
-      '<button onclick="cleanTank();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🧹 清理鱼缸</button>' +
-      '<button onclick="showSavePanel();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">📦 存档管理</button>' +
-      '<button onclick="showSettingsPanel();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">⚙️ 设置</button>' +
-      '</div>' +
-      '<button onclick="this.parentNode.parentNode.remove()" style="margin-top:20px;width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>' +
-      '</div>';
+    const { body } = paperModal({ title: '菜单', width: 300 });
+    body.innerHTML =
+      row('showAchievements()', icons.trophy, '成就列表') +
+      row('showOfflineEventLog()', icons.scroll, '事件日志', '<span id="offlineUnreadBadge" style="display:none;background:#b8432f;color:#ffe9dd;border-radius:10px;padding:1px 7px;font-size:11px;"></span>') +
+      row('showCollectionList()', icons.star, '收藏列表') +
+      row('if(window.KLE_ITEMS){KLE_ITEMS.togglePanel();}', icons.lens, '寻物任务') +
+      row('cleanTank()', icons.broom, '清理鱼缸') +
+      row('showSavePanel()', icons.chest, '存档管理') +
+      row('showSettingsPanel()', icons.gear, '设置');
 
-    document.body.appendChild(overlay);
     // 菜单是每次新建的，未读红点要在这里渲染
     renderOfflineUnreadBadge();
   }
 
-  // 显示设置面板
+  // 显示设置面板（羊皮纸 + 手绘风 SVG 图标）
   function showSettingsPanel() {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay modal-overlay--top';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    const row = (fn, svg, label) =>
+      '<button class="paper-menu-row" onclick="this.closest(\'.modal-overlay\').remove();' + fn + ';">' + icon(svg) + '<span style="flex:1;text-align:left;">' + label + '</span></button>';
 
-    overlay.innerHTML = '<div style="background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:300px;box-shadow:0 15px 50px rgba(0,0,0,0.5);">' +
-      '<div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">⚙️ 设置</div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;">' +
-      '<button onclick="toggleFullscreen();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🖥️ 全屏模式</button>' +
-      '<button onclick="showTankSelector();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🐠 鱼缸管理</button>' +
-      '<button onclick="showBackgroundPanel();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🖼️ 背景设置</button>' +
-      '<button onclick="toggleBackgroundMusic();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🎵 背景音乐 ' + (bgMusicEnabled ? 'ON' : 'OFF') + '</button>' +
-      '<button onclick="toggleGravity();this.parentNode.parentNode.parentNode.remove();" style="padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">🧭 重力感应 ' + (gravityEnabled ? 'ON' : 'OFF') + '</button>' +
-      '<div style="padding:12px;background:rgba(255,255,255,0.05);border-radius:10px;">' +
-      '<div style="font-size:12px;margin-bottom:8px;">🎚️ 灵敏度: <span id="sensitivityValue">' + gravitySensitivity.toFixed(1) + '</span></div>' +
+    const { body } = paperModal({ title: '设置', width: 300, zClass: 'modal-overlay--top' });
+    body.innerHTML =
+      row('toggleFullscreen()', icon('<path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/>'), '全屏模式') +
+      row('showTankSelector()', icon('<path d="M3 12c3-4 7-6 11-6 3 0 5 1 7 2v8c-2 1-4 2-7 2-4 0-8-2-11-6Z"/><circle cx="16.2" cy="11" r="0.9" fill="currentColor" stroke="none"/>'), '鱼缸管理') +
+      row('showBackgroundPanel()', icon('<path d="M3 18l6-8 4 5 3-3 5 6Z"/><circle cx="16.5" cy="7.5" r="1.6"/>'), '背景设置') +
+      row('toggleBackgroundMusic()', icon('<path d="M9 18V6l10-2v11"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="15" r="2.2"/>'), '背景音乐 ' + (bgMusicEnabled ? 'ON' : 'OFF')) +
+      row('toggleGravity()', icon('<circle cx="12" cy="12" r="8"/><path d="M12 6l2 6-2 6-2-6Z"/>'), '重力感应 ' + (gravityEnabled ? 'ON' : 'OFF')) +
+      '<div style="padding:12px;background:rgba(90,60,30,0.10);border-radius:10px;">' +
+      '<div style="font-size:12px;margin-bottom:8px;color:var(--paper-ink);">灵敏度: <span id="sensitivityValue">' + gravitySensitivity.toFixed(1) + '</span></div>' +
       // oninput 只更新显示；松手时（onchange）才保存，避免拖动过程中连续写库
-      '<input type="range" min="0.1" max="1.0" step="0.1" value="' + gravitySensitivity + '" oninput="setGravitySensitivity(this.value)" onchange="saveGameDataToDB()" style="width:100%;height:6px;cursor:pointer;">' +
+      '<input type="range" min="0.1" max="1.0" step="0.1" value="' + gravitySensitivity + '" oninput="setGravitySensitivity(this.value)" onchange="saveGameDataToDB()" style="width:100%;height:6px;cursor:pointer;accent-color:#b8762f;">' +
       '</div>' +
-      '</div>' +
-      '<div style="padding:12px;background:rgba(255,255,255,0.05);border-radius:10px;text-align:left;">' +
-      '<div style="font-size:12px;margin-bottom:8px;">🔑 百炼 AI 密钥（选填）</div>' +
-      '<input type="password" id="aiKeyInput" placeholder="留空则使用本地匹配" value="' + escapeHtml(localStorage.getItem('fishTankAIKey') || '') + '" style="width:100%;padding:8px;border:none;border-radius:8px;background:rgba(255,255,255,0.1);color:#fff;font-size:12px;box-sizing:border-box;">' +
-      '<button onclick="saveAIKey()" style="margin-top:8px;width:100%;padding:8px;border:none;border-radius:8px;background:rgba(255,255,255,0.15);color:#fff;cursor:pointer;font-size:12px;">保存密钥</button>' +
-      '</div>' +
-      '<button onclick="this.parentNode.parentNode.remove()" style="margin-top:20px;width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>' +
+      '<div style="padding:12px;background:rgba(90,60,30,0.10);border-radius:10px;text-align:left;margin-top:10px;">' +
+      '<div style="font-size:12px;margin-bottom:8px;color:var(--paper-ink);">百炼 AI 密钥（选填）</div>' +
+      '<input type="password" id="aiKeyInput" class="paper-input" placeholder="留空则使用本地匹配" value="' + escapeHtml(localStorage.getItem('fishTankAIKey') || '') + '" style="font-size:12px;">' +
+      '<button class="paper-btn" style="margin-top:8px;width:100%;padding:7px;font-size:12px;" onclick="saveAIKey()">保存密钥</button>' +
       '</div>';
-
-    document.body.appendChild(overlay);
   }
 
   // 显示收藏列表
   function showCollectionList() {
     const collectedFish = fishes.filter(f => f.collected);
 
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-
     let listHTML = '';
     if (collectedFish.length === 0) {
-      listHTML = '<div style="text-align:center;padding:40px 20px;opacity:0.7;">还没有收藏的鱼哦～<br>悬停或长按一条鱼即可收藏！</div>';
+      listHTML = '<div style="text-align:center;padding:36px 16px;color:var(--paper-ink-dim);">还没有收藏的鱼哦～<br>长按一条鱼即可收藏！</div>';
     } else {
       collectedFish.forEach(f => {
         const icon = isSpecialFishType(f.type)
           ? `<img src="${escapeHtml(f.type)}" style="width:32px;height:32px;vertical-align:middle;">`
           : escapeHtml(f.type);
-        listHTML += `<div style="padding:15px;background:rgba(255,255,255,0.1);border-radius:10px;margin-bottom:10px;cursor:pointer;" onclick="focusOnFish('${f.id}');this.parentNode.parentNode.parentNode.remove();">
+        listHTML += `<div style="padding:13px 14px;background:rgba(90,60,30,0.08);border:1.5px solid rgba(90,60,30,0.22);border-radius:12px;margin-bottom:10px;cursor:pointer;" onclick="focusOnFish('${f.id}');this.closest('.modal-overlay').remove();">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-            <span style="font-size:28px;">${icon}</span>
-            <span style="font-size:16px;font-weight:bold;">⭐ ${escapeHtml(f.name || ('鱼 #' + f.id.split('-')[1]))}</span>
+            <span style="font-size:26px;">${icon}</span>
+            <span style="font-size:15px;font-weight:bold;">${escapeHtml(f.name || ('鱼 #' + f.id.split('-')[1]))}</span>
           </div>
-          ${f.description ? '<div style="font-size:12px;opacity:0.7;margin-left:38px;">' + escapeHtml(f.description) + '</div>' : ''}
-          ${f.sender ? '<div style="font-size:10px;opacity:0.6;margin-left:38px;margin-top:4px;">来自: ' + escapeHtml(f.sender) + '</div>' : ''}
-          ${f.blessing ? '<div style="font-size:11px;opacity:0.85;margin-left:38px;margin-top:3px;color:#F7DC6F;font-style:italic;">💬 "' + escapeHtml(f.blessing) + '"</div>' : ''}
-          <div style="font-size:10px;opacity:0.5;margin-left:38px;">收藏于 ${new Date(f.collectedAt).toLocaleDateString()}</div>
+          ${f.description ? '<div style="font-size:12px;color:var(--paper-ink-dim);margin-left:36px;">' + escapeHtml(f.description) + '</div>' : ''}
+          ${f.sender ? '<div style="font-size:10px;color:var(--paper-ink-dim);margin-left:36px;margin-top:4px;">来自: ' + escapeHtml(f.sender) + '</div>' : ''}
+          ${f.blessing ? '<div style="font-size:11px;margin-left:36px;margin-top:3px;color:#8a5a1e;font-style:italic;">💬 "' + escapeHtml(f.blessing) + '"</div>' : ''}
+          <div style="font-size:10px;color:var(--paper-ink-dim);margin-left:36px;">收藏于 ${new Date(f.collectedAt).toLocaleDateString()}</div>
         </div>`;
       });
     }
 
-    overlay.innerHTML = `
-      <div style="background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:30px;border-radius:20px;color:#fff;width:320px;max-height:500px;overflow-y:auto;box-shadow:0 15px 50px rgba(0,0,0,0.5);">
-        <div style="text-align:center;font-size:18px;font-weight:bold;margin-bottom:20px;">📋 收藏列表 (${collectedFish.length})</div>
-        <div style="max-height:400px;overflow-y:auto;">
-          ${listHTML}
-        </div>
-        <button onclick="this.parentNode.parentNode.remove()" style="margin-top:15px;width:100%;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
-      </div>
+    const { body } = paperModal({ title: '收藏列表', width: 320 });
+    body.innerHTML = `
+      <div style="text-align:center;font-size:13px;color:var(--paper-ink-dim);margin-bottom:12px;">共 ${collectedFish.length} 条</div>
+      <div style="max-height:380px;overflow-y:auto;">${listHTML}</div>
+      <button class="paper-btn" style="margin-top:12px;width:100%;" onclick="this.closest('.modal-overlay').remove()">关闭</button>
     `;
-
-    document.body.appendChild(overlay);
   }
 
   // 高亮某条鱼（鱼缸本身不可滚动，只做闪烁定位）
@@ -816,14 +760,9 @@
 
   // 显示成就列表弹窗
   function showAchievements() {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-
     // 计算普通成就
     const normalUnlocked = achievements.filter(id => ACHIEVEMENTS.some(a => a.id === id));
-    const secretUnlocked = achievements.filter(id => SECRET_ACHIEVEMENTS.some(a => a.id === id));
-    const unlockedCount = normalUnlocked.length + secretUnlocked.length;
+    const unlockedCount = normalUnlocked.length + achievements.filter(id => SECRET_ACHIEVEMENTS.some(a => a.id === id)).length;
     const totalCount = ACHIEVEMENTS.length + SECRET_ACHIEVEMENTS.length;
 
     let listHTML = '';
@@ -832,14 +771,14 @@
     ACHIEVEMENTS.forEach(a => {
       const isUnlocked = normalUnlocked.includes(a.id);
       if (isUnlocked) {
-        listHTML += `<div style="padding:15px;background:rgba(255,255,255,0.15);border-radius:10px;margin-bottom:10px;">
-          <div style="font-size:18px;margin-bottom:5px;">🏆 ${a.name}</div>
-          <div style="font-size:12px;opacity:0.8;margin-bottom:5px;">${a.description}</div>
-          <div style="font-size:11px;opacity:0.6;color:#aaa;">解锁条件: ${a.unlockHint}</div>
+        listHTML += `<div style="padding:13px 14px;background:rgba(184,118,47,0.14);border:1.5px solid rgba(138,98,56,0.35);border-radius:12px;margin-bottom:10px;">
+          <div style="font-size:16px;font-weight:bold;margin-bottom:5px;color:#8a5a1e;">${a.name}</div>
+          <div style="font-size:12px;color:var(--paper-ink);margin-bottom:5px;">${a.description}</div>
+          <div style="font-size:11px;color:var(--paper-ink-dim);">解锁条件: ${a.unlockHint}</div>
         </div>`;
       } else {
-        listHTML += `<div style="padding:12px 15px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:8px;opacity:0.4;">
-          <div style="font-size:16px;">🔒 ${a.name}</div>
+        listHTML += `<div style="padding:11px 14px;background:rgba(90,60,30,0.06);border:1.5px dashed rgba(90,60,30,0.25);border-radius:12px;margin-bottom:8px;opacity:0.55;">
+          <div style="font-size:14px;color:var(--paper-ink-dim);">🔒 ${a.name}</div>
         </div>`;
       }
     });
@@ -847,24 +786,19 @@
     // 隐藏成就列表(解锁后才显示,带金色边框和✨前缀)
     SECRET_ACHIEVEMENTS.forEach(a => {
       if (!achievements.includes(a.id)) return; // 未解锁的不显示
-      listHTML += `<div style="padding:15px;background:rgba(255,215,0,0.1);border-radius:10px;margin-bottom:10px;border:1px solid rgba(255,215,0,0.4);">
-        <div style="font-size:12px;opacity:0.6;color:#F7DC6F;margin-bottom:5px;">✨ 隐藏成就</div>
-        <div style="font-size:18px;margin-bottom:5px;">✨ ${a.name}</div>
-        <div style="font-size:12px;opacity:0.8;margin-bottom:5px;font-style:italic;">"${a.description}"</div>
+      listHTML += `<div style="padding:13px 14px;background:rgba(251,191,36,0.12);border:1.5px solid rgba(251,191,36,0.55);border-radius:12px;margin-bottom:10px;">
+        <div style="font-size:12px;color:#a1741c;margin-bottom:4px;">✨ 隐藏成就</div>
+        <div style="font-size:16px;font-weight:bold;margin-bottom:5px;color:#8a5a1e;">${a.name}</div>
+        <div style="font-size:12px;color:var(--paper-ink);font-style:italic;">"${a.description}"</div>
       </div>`;
     });
 
-    const popup = document.createElement('div');
-    popup.style.cssText = 'background:linear-gradient(160deg,#0a2a47 0%,#04121f 100%);padding:25px;border-radius:20px;color:#fff;width:340px;max-height:450px;overflow-y:auto;';
-    popup.innerHTML = `
-      <div style="text-align:center;font-size:18px;font-weight:700;margin-bottom:5px;">🏆 成就列表</div>
-      <div style="text-align:center;font-size:14px;opacity:0.7;margin-bottom:20px;">(${unlockedCount}/${totalCount})</div>
-      ${listHTML}
-      <button onclick="this.parentNode.parentNode.remove()" style="width:100%;margin-top:15px;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">关闭</button>
+    const { body } = paperModal({ title: '成就列表', width: 340 });
+    body.innerHTML = `
+      <div style="text-align:center;font-size:13px;color:var(--paper-ink-dim);margin-bottom:12px;">(${unlockedCount}/${totalCount})</div>
+      <div style="max-height:400px;overflow-y:auto;">${listHTML}</div>
+      <button class="paper-btn paper-btn--primary" style="margin-top:12px;width:100%;" onclick="this.closest('.modal-overlay').remove()">关闭</button>
     `;
-
-    overlay.appendChild(popup);
-    document.body.appendChild(overlay);
   }
 
   // 初始化重力感应

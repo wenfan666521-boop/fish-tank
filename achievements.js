@@ -290,46 +290,29 @@ function checkSecretAchievements() {
   });
 }
 
-// 显示成就弹窗
+// 显示成就弹窗（羊皮纸）
 function showAchievementPopup(achievement, reward) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  
-  const giftText = reward > 0 ? `<div style="font-size:12px;color:#F7DC6F;margin-bottom:15px;">🎁 获得 ${reward} 个礼物！</div>` : '';
-  
-  const popup = document.createElement('div');
-  popup.style.cssText = 'background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);padding:30px 40px;border-radius:20px;text-align:center;color:#fff;max-width:300px;box-shadow:0 10px 40px rgba(0,0,0,0.5);';
-  popup.innerHTML = `
-    <div style="font-size:48px;margin-bottom:15px;">🏆</div>
-    <div style="font-size:14px;opacity:0.8;margin-bottom:10px;">成就解锁</div>
-    <div style="font-size:22px;font-weight:700;margin-bottom:10px;">${achievement.name}</div>
-    <div style="font-size:14px;opacity:0.9;line-height:1.5;margin-bottom:10px;">${achievement.description}</div>
+  const giftText = reward > 0 ? `<div style="font-size:13px;color:#a1741c;font-weight:bold;margin-bottom:14px;">获得 ${reward} 个礼物！</div>` : '';
+
+  const { body } = paperModal({ title: '成就解锁', width: 300, bodyStyle: 'text-align:center;' });
+  body.innerHTML = `
+    <div style="font-size:16px;font-weight:700;margin-bottom:10px;color:#8a5a1e;">${achievement.name}</div>
+    <div style="font-size:13px;line-height:1.6;margin-bottom:8px;">${achievement.description}</div>
     ${giftText}
-    <button onclick="this.parentNode.parentNode.remove()" style="margin-top:10px;padding:10px 30px;border:none;border-radius:25px;background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;font-size:14px;">确定</button>
+    <button class="paper-btn paper-btn--primary" style="margin-top:8px;padding:9px 30px;border-radius:20px;" onclick="this.closest('.modal-overlay').remove()">确定</button>
   `;
-  
-  overlay.appendChild(popup);
-  document.body.appendChild(overlay);
 }
 
-// 显示隐藏成就弹窗（特殊样式）
+// 显示隐藏成就弹窗（提灯金专属样式）
 function showSecretAchievementPopup(achievement, reward) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay modal-overlay--high';
-  
-  const giftText = reward > 0 ? `<div style="font-size:12px;color:#F7DC6F;margin-bottom:15px;">🎁 获得 ${reward} 个礼物！</div>` : '';
-  
-  const popup = document.createElement('div');
-  popup.style.cssText = 'background:linear-gradient(135deg,#1a1a2e 0%,#0a0a1a 100%);padding:40px 50px;border-radius:24px;text-align:center;color:#fff;max-width:320px;box-shadow:0 0 60px rgba(255,215,0,0.3),0 10px 40px rgba(0,0,0,0.5);border:1px solid rgba(255,215,0,0.2);';
-  popup.innerHTML = `
-    <div style="font-size:14px;opacity:0.6;margin-bottom:8px;color:#F7DC6F;">✧ 隐藏成就解锁 ✧</div>
-    <div style="font-size:32px;margin-bottom:12px;">✨</div>
-    <div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#F7DC6F;">${achievement.name}</div>
-    <div style="font-size:14px;opacity:0.85;line-height:1.6;margin-bottom:15px;font-style:italic;">"${achievement.description}"</div>
+  const giftText = reward > 0 ? `<div style="font-size:13px;color:#a1741c;font-weight:bold;margin-bottom:14px;">获得 ${reward} 个礼物！</div>` : '';
+
+  const { overlay, body } = paperModal({ width: 300, zClass: 'modal-overlay--high', bodyStyle: 'text-align:center;border:1.5px solid rgba(251,191,36,0.55);border-radius:10px;' });
+  body.innerHTML = `
+    <div style="font-size:13px;margin-bottom:8px;color:#a1741c;letter-spacing:3px;">✧ 隐藏成就解锁 ✧</div>
+    <div style="font-size:19px;font-weight:700;margin-bottom:8px;color:#8a5a1e;">${achievement.name}</div>
+    <div style="font-size:13px;line-height:1.6;margin-bottom:12px;font-style:italic;">"${achievement.description}"</div>
     ${giftText}
-    <button onclick="this.parentNode.parentNode.remove()" style="margin-top:10px;padding:10px 30px;border:none;border-radius:20px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff;cursor:pointer;font-size:14px;">知晓</button>
+    <button class="paper-btn paper-btn--primary" style="margin-top:6px;padding:9px 30px;border-radius:20px;" onclick="this.closest('.modal-overlay').remove()">知晓</button>
   `;
-  
-  overlay.appendChild(popup);
-  document.body.appendChild(overlay);
 }
