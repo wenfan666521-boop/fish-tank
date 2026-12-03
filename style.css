@@ -314,6 +314,28 @@
       font-size: 14px; line-height: 1.55;
       scrollbar-width: thin;
     }
+    /* 石板皮肤（菜单专属）：自带撕纸标题带，正文为粉笔白 */
+    .paper-panel--chalk {
+      background: url('assets/ui/panel-chalk.png') center / 100% 100% no-repeat;
+      color: #e8f0ec;
+      padding-top: 16%;
+      padding-bottom: 46px;
+      filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.55));
+    }
+    .paper-panel--chalk .paper-ribbon { display: none; }
+    .chalk-title {
+      position: absolute; top: 8.3%; left: 0; right: 0;
+      transform: translateY(-50%);
+      text-align: center; pointer-events: none;
+      color: #35504b; /* 深石板色字写在白色撕纸带上 */
+      font-size: 17px; font-weight: 700; letter-spacing: 6px;
+    }
+    .paper-panel--chalk .paper-body { max-height: none; overflow: visible; }
+    .paper-panel--chalk .paper-menu-row { color: #e8f0ec; border-bottom-color: rgba(255, 255, 255, 0.16); }
+    .paper-panel--chalk .paper-menu-row:hover { background: rgba(255, 255, 255, 0.10); }
+    .paper-panel--chalk .paper-menu-row svg { color: #fff; }
+    .paper-panel--chalk .paper-close { background: rgba(255, 255, 255, 0.12); color: #e8f0ec; top: 14px; }
+    .paper-panel--chalk .paper-close:hover { background: rgba(255, 255, 255, 0.24); }
     .paper-close {
       position: absolute; top: 46px; right: 14px; width: 30px; height: 30px;
       border: none; border-radius: 50%;

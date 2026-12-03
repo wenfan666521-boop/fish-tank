@@ -34,17 +34,24 @@ function pickFirstGrapheme(text) {
 // ==================== 羊皮纸弹窗骨架 ====================
 // 所有面板类弹窗的统一外壳：撕边面板底图 + 标题纸带 + 关闭钮。
 // bodyHTML 由调用方填充（注意在纸面上用墨色系内联样式，别再用白色系）。
+// skin: 'chalk' 时使用石板黑板面板（自带标题纸带，正文粉笔白）。
 // 返回 { overlay, body, close }。
-function paperModal({ title = '', bodyHTML = '', width = 340, zClass = '', bodyStyle = '', onClose } = {}) {
+function paperModal({ title = '', bodyHTML = '', width = 340, zClass = '', bodyStyle = '', onClose, skin = '' } = {}) {
   const overlay = document.createElement('div');
   overlay.className = ('modal-overlay ' + zClass).trim();
 
+  const chalk = skin === 'chalk';
   const panel = document.createElement('div');
-  panel.className = 'paper-panel';
+  panel.className = 'paper-panel' + (chalk ? ' paper-panel--chalk' : '');
   if (width) panel.style.width = width + 'px';
+  const titleHTML = title
+    ? (chalk
+      ? '<div class="chalk-title">' + escapeHtml(title) + '</div>'
+      : '<div class="paper-ribbon"><span>' + escapeHtml(title) + '</span></div>')
+    : '';
   panel.innerHTML =
     '<button class="paper-close" title="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
-    (title ? '<div class="paper-ribbon"><span>' + escapeHtml(title) + '</span></div>' : '') +
+    titleHTML +
     '<div class="paper-body"' + (bodyStyle ? ' style="' + bodyStyle + '"' : '') + '>' + bodyHTML + '</div>';
 
   overlay.appendChild(panel);

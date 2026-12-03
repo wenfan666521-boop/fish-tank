@@ -672,7 +672,7 @@
     const row = (fn, svg, label, extra) =>
       '<button class="paper-menu-row" onclick="' + fn + ';this.closest(\'.modal-overlay\').remove();">' + icon(svg) + '<span style="flex:1;text-align:left;">' + label + '</span>' + (extra || '') + '</button>';
 
-    const { body } = paperModal({ title: '菜单', width: 300 });
+    const { body } = paperModal({ title: '菜单', width: 300, skin: 'chalk' });
     body.innerHTML =
       row('showAchievements()', icons.trophy, '成就列表') +
       row('showOfflineEventLog()', icons.scroll, '事件日志', '<span id="offlineUnreadBadge" style="display:none;background:#b8432f;color:#ffe9dd;border-radius:10px;padding:1px 7px;font-size:11px;"></span>') +
