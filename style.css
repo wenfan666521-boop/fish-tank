@@ -20,33 +20,64 @@
       --panel-gradient: linear-gradient(160deg, #0a2a47 0%, #04121f 100%);
     }
 
-    .app-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+    .app-container { width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; }
 
-    /* ============ 顶栏：玻璃质感 + 波浪光纹外框 ============ */
+    /* ============ 两态布局：场景全屏，UI 悬浮 ============
+       收起态：仅右下 + 钮
+       展开态（.dock-open 挂在 .app-container 上）：标题条/礼物芯片滑入，五钮展开 */
+
+    /* 顶部标题条：仅展开态显示 */
     .tank-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 20px;
-      background: linear-gradient(180deg, rgba(6,20,38,0.78) 0%, rgba(4,12,26,0.55) 100%);
+      position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 10px 52px 10px 16px;
+      background: rgba(10, 14, 30, 0.55);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(103,232,249,0.10);
-      position: relative;
-      z-index: 20;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transform: translateY(-110%);
+      transition: transform 0.35s ease;
     }
-    /* 沿底边流动的波浪光纹（框体设计语言，与底栏顶边呼应） */
-    .tank-header::after,
-    .tank-controls::before {
-      content: ''; position: absolute; left: 0; right: 0; height: 2px; pointer-events: none;
-      background: linear-gradient(90deg,
-        transparent 0%, rgba(103,232,249,0) 4%,
-        rgba(103,232,249,0.55) 14%, rgba(103,232,249,0.12) 30%,
-        transparent 44%, rgba(103,232,249,0.50) 58%,
-        rgba(103,232,249,0.10) 74%, transparent 90%);
-      background-size: 220% 100%;
-      animation: wave-flow 8s linear infinite;
-      opacity: 0.85;
+    .app-container.dock-open .tank-header { transform: none; }
+    .title-icon { width: 20px; height: 20px; color: var(--ink); flex: none; }
+    .tank-title {
+      font-size: 17px; font-weight: 700; color: var(--ink);
+      letter-spacing: 2px; cursor: pointer; user-select: none;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .tank-header::after { bottom: -1px; }
-    @keyframes wave-flow { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+    /* 圆点：鱼缸切换入口 */
+    .tank-dot {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.14);
+      color: var(--ink); cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .tank-dot svg { width: 14px; height: 14px; }
+    .tank-dot:hover { background: rgba(255,255,255,0.26); }
+
+    /* 左上礼物芯片：仅展示余额，仅展开态显示 */
+    .gift-chip {
+      position: absolute; top: 14px; left: 14px; z-index: 30;
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 4px 10px 6px 12px;
+      background: var(--paper-chip-bg);
+      border: 2px solid var(--paper-border);
+      color: var(--paper-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(0,0,0,0.3);
+      transform: translateX(-130%);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .app-container.dock-open .gift-chip { transform: none; opacity: 1; }
+    .gift-chip__icon svg, .gift-chip__num { display: block; }
+    .gift-chip__icon svg { width: 18px; height: 18px; }
+    .gift-chip__num { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+
+    /* 存储异常横幅需要压过全屏场景 */
+    .storage-banner { position: relative; z-index: 40; }
     .tank-title {
       font-size: 20px; font-weight: 700; color: var(--ink);
       text-shadow: 0 0 14px rgba(103,232,249,0.35), 0 2px 8px rgba(0,0,0,0.6);
@@ -58,9 +89,9 @@
     .storage-banner__btn { padding: 4px 14px; border: none; border-radius: 12px; background: rgba(255,255,255,.9); color: #7f1d1d; font-weight: bold; cursor: pointer; }
     .storage-banner__btn:disabled { opacity: .6; cursor: default; }
 
-    /* ============ 鱼缸：分层水体 ============ */
+    /* ============ 鱼缸：分层水体（全屏场景） ============ */
     .fish-tank {
-      flex: 1; position: relative; overflow: hidden;
+      position: absolute; inset: 0; overflow: hidden;
       /* 分层：海雪光柱之下，自下而上 = 海底沙地 → 远景剪影 → 水体渐变 */
       background:
         url('assets/ui/seafloor.svg') left bottom / 100% auto no-repeat,
@@ -218,75 +249,52 @@
       100% { transform: translateY(-60px) translateX(-5px); opacity: 0; }
     }
 
-    /* ============ 底部控制栏：玻璃质感 + 波浪光纹外框 ============ */
-    .tank-controls {
-      display: flex; justify-content: center; align-items: center; gap: 14px; padding: 14px 16px;
-      background: linear-gradient(0deg, rgba(6,20,38,0.78) 0%, rgba(4,12,26,0.55) 100%);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid rgba(103,232,249,0.10);
+    /* ============ 右侧按钮坞：羊皮纸质感 ============
+       素材到位后把 --paper-btn-bg / --paper-chip-bg 换成 url(...) 即可接入贴图 */
+    :root {
+      --paper-btn-bg: radial-gradient(circle at 22% 18%, rgba(255,255,255,0.35) 0, transparent 42%),
+                      linear-gradient(160deg, #e8cb98 0%, #d3ac74 58%, #c0985c 100%);
+      --paper-chip-bg: linear-gradient(165deg, #e3c493 0%, #cfa970 100%);
+      --paper-border: #8a6238;
+      --paper-ink: #46311d;
+    }
+    .side-dock {
+      position: absolute; right: 14px; bottom: 18px; z-index: 30;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .dock-items {
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 0; opacity: 0; overflow: hidden; transform: translateY(10px);
+      transition: max-height 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+    }
+    .app-container.dock-open .dock-items { max-height: 440px; opacity: 1; transform: none; }
+    .dock-btn, .dock-toggle {
       position: relative;
-      z-index: 20;
+      width: 54px; height: 54px; flex: none;
+      border: 2px solid var(--paper-border); cursor: pointer;
+      border-radius: 9px 14px 10px 13px; /* 轻微不规则，仿撕边 */
+      background: var(--paper-btn-bg);
+      color: var(--paper-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 6px rgba(90,60,30,0.28), 0 2px 8px rgba(0,0,0,0.35);
+      display: grid; place-items: center; padding: 0;
+      transition: filter 0.25s, transform 0.25s;
     }
-    .tank-controls::before { top: -1px; }
+    .dock-btn svg, .dock-toggle svg { width: 26px; height: 26px; transition: transform 0.3s ease; }
+    .dock-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .dock-btn:active { transform: scale(0.94); }
+    .dock-btn:disabled { filter: saturate(0.5) brightness(0.82); cursor: default; transform: none; }
+    .app-container.dock-open .dock-toggle svg { transform: rotate(45deg); }
+    .dock-toggle svg { width: 24px; height: 24px; }
+    /* 冷却倒计时小徽章 */
+    .dock-cd {
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; font-weight: 700; line-height: 1.5;
+      color: #5a3c1e; background: rgba(255,248,230,0.88);
+      border-radius: 6px; padding: 0 5px; white-space: nowrap;
+    }
+    .dock-cd:empty { display: none; }
 
-    /* 胶囊玻璃按钮：参考 design/buttons-B-capsule.png 的语言
-       —— 玻璃体+上缘高光、极细荧光青描边、右上角一颗小气泡 */
-    .tank-btn {
-      position: relative;
-      padding: 10px 18px;
-      background: linear-gradient(180deg, rgba(125,211,252,0.16) 0%, rgba(8,35,60,0.30) 55%, rgba(4,16,30,0.42) 100%);
-      border: 1px solid rgba(103,232,249,0.26);
-      border-radius: 999px;
-      color: var(--ink);
-      font-size: 14px; cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: all 0.3s;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-      white-space: nowrap;
-      box-shadow:
-        inset 0 1px 0 rgba(190,235,255,0.22),
-        inset 0 -5px 10px rgba(2,10,22,0.30),
-        0 0 10px rgba(103,232,249,0.08);
-    }
-    /* 右上角的小气泡点缀 */
-    .tank-btn::after {
-      content: ''; position: absolute; top: 3px; right: 11px;
-      width: 5px; height: 5px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), rgba(160,220,255,0.08) 60%, transparent 70%);
-      opacity: 0.65; pointer-events: none;
-    }
-    .tank-btn:hover {
-      border-color: rgba(103,232,249,0.55);
-      background: linear-gradient(180deg, rgba(125,211,252,0.24) 0%, rgba(8,35,60,0.34) 55%, rgba(4,16,30,0.42) 100%);
-      transform: translateY(-1px);
-      box-shadow:
-        inset 0 1px 0 rgba(190,235,255,0.28),
-        inset 0 -5px 10px rgba(2,10,22,0.30),
-        0 0 18px rgba(103,232,249,0.22);
-    }
-    .tank-btn:active { transform: translateY(0) scale(0.97); }
-    .tank-btn:disabled {
-      opacity: 0.5; cursor: default;
-      filter: saturate(0.45) brightness(0.75);
-      box-shadow: inset 0 1px 0 rgba(190,235,255,0.10);
-    }
-
-    /* 窄窗口适配：按钮文字不换行，控制栏允许 2×2 折行 */
-    @media (max-width: 480px) {
-      .tank-btn { padding: 8px 12px; font-size: 13px; }
-      .tank-controls { gap: 8px; padding: 10px 10px; }
-    }
-    @media (max-width: 360px) {
-      .tank-controls { flex-wrap: wrap; }
-      .tank-btn { flex: 0 1 auto; }
-    }
-
-    .fish-counter {
-      position: absolute; top: 10px; right: 10px; z-index: 5;
-      background: var(--glass-bg); backdrop-filter: blur(6px);
-      border: 1px solid var(--glass-border);
-      padding: 5px 10px; border-radius: 15px; color: var(--ink); font-size: 12px;
-    }
+    /* 鱼数已并入标题条（.fish-count-dot） */
 
   /* 送礼系统样式 */
   .gift-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--panel-gradient); padding: 30px; border-radius: 20px; color: var(--ink); width: 400px; z-index: 1001; box-shadow: 0 15px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(103,232,249,0.12); }

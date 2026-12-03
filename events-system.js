@@ -35,9 +35,8 @@
         if (offlineEventLog.length > EVENT_LOG_MAX) offlineEventLog.pop();
         giftCount = Math.min(giftCount + entry.reward, 9999);
         offlineStats.totalRewards += entry.reward;
-        // 更新菜单礼物显示
-        const giftEl = document.getElementById('giftCount');
-        if (giftEl) giftEl.textContent = giftCount;
+        // 同步礼物芯片显示
+        if (typeof updateGiftCountDisplay === 'function') updateGiftCountDisplay();
         // 右上角浮动提示
         showEventToast(entry);
         // 异步保存
@@ -53,8 +52,7 @@
       if (offlineEventLog.length > EVENT_LOG_MAX) offlineEventLog.pop();
       giftCount = Math.min(giftCount + entry.reward, 9999);
       offlineStats.totalRewards += entry.reward;
-      const giftEl = document.getElementById('giftCount');
-      if (giftEl) giftEl.textContent = giftCount;
+      if (typeof updateGiftCountDisplay === 'function') updateGiftCountDisplay();
       showEventToast(entry);
       saveGameDataToDB();
     }

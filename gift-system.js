@@ -220,11 +220,15 @@
     document.body.appendChild(overlay);
   }
 
-  // 更新礼物数显示
+  // 更新礼物数显示（祈祷面板 + 左上角礼物芯片同步）
   function updateGiftCountDisplay() {
     const countDisplay = document.getElementById('giftCountDisplay');
     if (countDisplay) {
       countDisplay.textContent = `剩余礼物:${giftCount} 个`;
+    }
+    const chipCount = document.getElementById('giftChipCount');
+    if (chipCount) {
+      chipCount.textContent = giftCount;
     }
   }
 

@@ -96,22 +96,23 @@
     return Math.max(0, Math.ceil(remaining / 1000));
   }
 
-  // 更新添加鱼按钮状态
+  // 更新添加鱼按钮状态（按钮内是 SVG 图标，只动禁用态与冷却徽章）
   function updateAddFishButton() {
     const btn = document.getElementById('addFishBtn');
     if (!btn) return;
+    const cd = document.getElementById('addFishCd');
 
     if (canAddFish()) {
       btn.disabled = false;
-      btn.textContent = '➕ 添加鱼';
-      btn.style.opacity = '1';
+      btn.title = '添加一条鱼';
+      if (cd) cd.textContent = '';
     } else {
       const remaining = getCooldownRemaining();
       const minutes = Math.floor(remaining / 60);
       const seconds = remaining % 60;
       btn.disabled = true;
-      btn.textContent = `⏳ ${minutes}:${seconds.toString().padStart(2, '0')}`;
-      btn.style.opacity = '0.6';
+      btn.title = `添加鱼冷却中 ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (cd) cd.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
   }
 
@@ -518,22 +519,23 @@
     return Math.max(0, Math.ceil(remaining / 1000));
   }
 
-  // 更新喂鱼按钮状态
+  // 更新喂鱼按钮状态（按钮内是 SVG 图标，只动禁用态与冷却徽章）
   function updateFeedFishButton() {
     const btn = document.getElementById('feedFishBtn');
     if (!btn) return;
+    const cd = document.getElementById('feedFishCd');
 
     if (canFeedFish()) {
       btn.disabled = false;
-      btn.textContent = '🍽️ 喂鱼';
-      btn.style.opacity = '1';
+      btn.title = '进入投喂模式';
+      if (cd) cd.textContent = '';
     } else {
       const remaining = getFeedCooldownRemaining();
       const minutes = Math.floor(remaining / 60);
       const seconds = remaining % 60;
       btn.disabled = true;
-      btn.textContent = `⏳ ${minutes}:${seconds.toString().padStart(2, '0')}`;
-      btn.style.opacity = '0.6';
+      btn.title = `喂鱼冷却中 ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (cd) cd.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
   }
 
@@ -603,7 +605,7 @@
     const y = e.clientY - rect.top;
 
     // 防止点击到其他元素
-    if (e.target !== tank && !e.target.classList.contains('fish-counter') && !e.target.classList.contains('feeding-hint')) {
+    if (e.target !== tank && !e.target.classList.contains('feeding-hint')) {
       // 点击的是鱼或其他元素，可能不是用户想要的，忽略
       if (e.target.classList.contains('fish')) return;
     }
@@ -797,7 +799,8 @@
     }
   }
 
-  // 更新鱼的数量
+  // 更新鱼的数量（同步到标题条圆点的悬停提示）
   function updateFishCount() {
-    document.getElementById('fishCount').textContent = fishes.length;
+    const dot = document.querySelector('.tank-dot');
+    if (dot) dot.title = `切换鱼缸（当前 ${fishes.length} 条鱼）`;
   }

@@ -21,6 +21,7 @@
         setInterval(schedulePlantGenerate, 1000);
         updateAddFishButton();
         updateFeedFishButton();
+        updateGiftCountDisplay();
         schedulePlantGenerate();
       }, 100);
 
@@ -340,12 +341,17 @@
     renderFishesAndPlants();
   }
 
-  // 更新鱼缸标题
+  // 更新鱼缸标题（标题条上不再放「切换鱼缸」入口，入口在右侧圆点）
   function updateTankTitle() {
     const titleEl = document.getElementById('tankTitle');
     if (titleEl) {
-      titleEl.innerHTML = `🐠 ${escapeHtml(currentTankName)} <span onclick="event.stopPropagation();showTankSelector()" id="tankCountBadge" style="font-size:12px;opacity:0.7;margin-left:8px;cursor:pointer;padding:4px 8px;background:rgba(255,255,255,0.1);border-radius:12px;">切换鱼缸</span> <span id="devHint" style="font-size:12px;opacity:0;"></span>`;
+      titleEl.innerHTML = `${escapeHtml(currentTankName)} <span id="devHint" style="font-size:12px;opacity:0;"></span>`;
     }
+  }
+
+  // 展开 / 收起右侧按钮坞（同时控制标题条与礼物芯片的滑入滑出）
+  function toggleDock() {
+    document.querySelector('.app-container')?.classList.toggle('dock-open');
   }
 
   // 显示鱼缸选择器
