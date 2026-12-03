@@ -57,6 +57,7 @@
       display: grid; place-items: center; padding: 0;
     }
     .tank-dot svg { width: 14px; height: 14px; }
+    .tank-dot img { width: 15px; height: 15px; display: block; }
     .tank-dot:hover { background: rgba(255,255,255,0.26); }
 
     /* 左上礼物芯片：仅展示余额，仅展开态显示（纸条贴图，图标落进左端圆形凹位） */
@@ -276,11 +277,10 @@
       transition: filter 0.25s, transform 0.25s;
     }
     .dock-btn svg, .dock-toggle svg { width: 26px; height: 26px; transition: transform 0.3s ease; }
-    .dock-btn img { width: 30px; height: 30px; }
+    .dock-btn img, .dock-toggle img { width: 28px; height: 28px; }
     .dock-btn:hover { filter: brightness(1.08); transform: translateY(-1px) }
     .dock-btn:active { transform: scale(0.94); }
     .dock-btn:disabled { filter: saturate(0.45) brightness(0.82); cursor: default; transform: none; }
-    .app-container.dock-open .dock-toggle svg { transform: rotate(45deg); }
     .dock-toggle svg { width: 24px; height: 24px; }
     /* 冷却倒计时小徽章 */
     .dock-cd {
