@@ -15,6 +15,8 @@
       setTimeout(() => {
         initMarineSnow();
         initParallax();
+        probeWideAssets();
+        initLayerResizeWatch();
         setInterval(generateBubble, 2000);
         setInterval(updateFishPositions, 100);
         setInterval(updateAddFishButton, 1000);
@@ -286,6 +288,50 @@
     parallaxCur.y += (ty - parallaxCur.y) * 0.08;
     PARALLAX_LAYERS.forEach(l => {
       if (l.el) l.el.style.transform = `translate3d(${(parallaxCur.x * l.fx).toFixed(1)}px, ${(parallaxCur.y * l.fy).toFixed(1)}px, 0)`;
+    });
+  }
+
+  // ==================== 双端素材自适应 ====================
+  // 竖版（高≥宽×1.05）用 9:16 素材；横版（宽>高×1.05）优先用 -wide 版本，
+  // 横版素材缺失时逐层自动回退竖版（探测结果缓存，不重复发起请求）
+  const LAYER_ASSETS = {
+    layerFar:   { p: 'assets/ui/layers/bg-far.png',      l: 'assets/ui/layers/bg-far-wide.png' },
+    layerMid:   { p: 'assets/ui/layers/mid-fish.png',     l: 'assets/ui/layers/mid-fish-wide.png' },
+    layerFront: { p: 'assets/ui/layers/front-plants.png', l: 'assets/ui/layers/front-plants-wide.png' },
+  };
+  const wideAssetOk = {}; // id -> true/false/-1(检测中)
+  let parallaxResizeTimer = null;
+
+  function layerSrc(id, landscape) {
+    const a = LAYER_ASSETS[id];
+    if (!landscape) return a.p;
+    if (wideAssetOk[id] === undefined || wideAssetOk[id] === -1) return a.p;
+    return wideAssetOk[id] ? a.l : a.p;
+  }
+
+  function applyLayerSet() {
+    const landscape = window.innerWidth / window.innerHeight >= 1.05;
+    PARALLAX_LAYERS.forEach(l => {
+      if (!l.el) return;
+      const img = l.el.querySelector('img');
+      if (img) { const s = layerSrc(l.id, landscape); if (img.getAttribute('src') !== s) img.src = s; }
+    });
+  }
+
+  function probeWideAssets() {
+    PARALLAX_LAYERS.forEach(l => {
+      wideAssetOk[l.id] = -1;
+      const probe = new Image();
+      probe.onload = () => { wideAssetOk[l.id] = true; applyLayerSet(); };
+      probe.onerror = () => { wideAssetOk[l.id] = false; applyLayerSet(); };
+      probe.src = LAYER_ASSETS[l.id].l;
+    });
+  }
+
+  function initLayerResizeWatch() {
+    window.addEventListener('resize', () => {
+      clearTimeout(parallaxResizeTimer);
+      parallaxResizeTimer = setTimeout(applyLayerSet, 200);
     });
   }
 
