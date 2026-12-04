@@ -101,8 +101,7 @@
     #layerMid { z-index: 3; }
     #layerFront { z-index: 13; }
     .layer-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    /* 白底素材用 multiply 叠加：白色消失、剪影压暗底下画面 */
-    #layerMid img, #layerFront img { mix-blend-mode: multiply; }
+    /* 中景/前景为用户抠好的透明底素材，正常透明合成（不再需要 multiply） */
     /* 中景鱼群缓慢横移（往复游动）；前景反向轻摆 */
     @keyframes drift-mid { from { transform: translate3d(-20px, 0, 0); } to { transform: translate3d(24px, -8px, 0); } }
     @keyframes drift-front { from { transform: translate3d(16px, 4px, 0); } to { transform: translate3d(-18px, -4px, 0); } }
