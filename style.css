@@ -60,11 +60,11 @@
     .tank-dot img { width: 15px; height: 15px; display: block; }
     .tank-dot:hover { background: rgba(255,255,255,0.26); }
 
-    /* 左上礼物芯片：仅展示余额，仅展开态显示（纸条贴图，图标落进左端圆形凹位） */
+    /* 左上礼物芯片：三层结构（纸条底 → 圆盘底座 → 图标）+ 数字真文本；仅展开态显示 */
     .gift-chip {
       position: absolute; top: 14px; left: 14px; z-index: 30;
-      display: flex; align-items: center; gap: 9px;
-      height: 46px; padding: 4px 16px 4px 9px;
+      display: flex; align-items: center; gap: 8px;
+      height: 46px; padding: 4px 16px 4px 6px;
       background: url('assets/ui/chip-paper.png') center / 100% 100% no-repeat;
       color: var(--paper-ink);
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
@@ -73,9 +73,14 @@
       transition: transform 0.35s ease, opacity 0.35s ease;
     }
     .app-container.dock-open .gift-chip { transform: none; opacity: 1; }
-    .gift-chip__icon svg, .gift-chip__num { display: block; }
-    .gift-chip__icon svg { width: 21px; height: 21px; }
-    .gift-chip__num { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    /* 圆盘底座：压住纸条左端（未来换贴图直接覆盖 assets/ui/disc-paper.png 或独立圆图） */
+    .gift-chip__disc {
+      width: 38px; height: 38px; flex: none;
+      display: grid; place-items: center;
+      background: url('assets/ui/disc-paper.png') center / cover no-repeat;
+    }
+    .gift-chip__icon { display: block; width: 22px; height: 22px; }
+    .gift-chip__num { display: block; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; padding-right: 4px; }
 
     /* 存储异常横幅需要压过全屏场景 */
     .storage-banner { position: relative; z-index: 40; }
