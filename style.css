@@ -269,36 +269,36 @@
       --paper-line: rgba(90, 60, 30, 0.28);
     }
     .side-dock {
-      position: absolute; right: 14px; bottom: 18px; z-index: 30;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      position: absolute; right: 12px; bottom: 14px; z-index: 30;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
     }
     .dock-items {
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 8px;
       max-height: 0; opacity: 0; overflow: hidden; transform: translateY(10px);
       transition: max-height 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
     }
-    .app-container.dock-open .dock-items { max-height: 440px; opacity: 1; transform: none; }
+    .app-container.dock-open .dock-items { max-height: 400px; opacity: 1; transform: none; }
     .dock-btn, .dock-toggle {
       position: relative;
-      width: 54px; height: 54px; flex: none;
+      width: 46px; height: 46px; flex: none;
       border: none; cursor: pointer;
       background: url('assets/ui/btn-paper.png') center / cover no-repeat;
       color: var(--paper-ink);
       display: grid; place-items: center; padding: 0;
       transition: filter 0.25s, transform 0.25s;
     }
-    .dock-btn svg, .dock-toggle svg { width: 26px; height: 26px; transition: transform 0.3s ease; }
-    .dock-btn img, .dock-toggle img { width: 28px; height: 28px; }
+    .dock-btn svg, .dock-toggle svg { width: 22px; height: 22px; transition: transform 0.3s ease; }
+    .dock-btn img, .dock-toggle img { width: 24px; height: 24px; }
     .dock-btn:hover { filter: brightness(1.08); transform: translateY(-1px) }
     .dock-btn:active { transform: scale(0.94); }
     .dock-btn:disabled { filter: saturate(0.45) brightness(0.82); cursor: default; transform: none; }
     .dock-toggle svg { width: 24px; height: 24px; }
     /* 冷却倒计时小徽章 */
     .dock-cd {
-      position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
-      font-size: 10px; font-weight: 700; line-height: 1.5;
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      font-size: 9px; font-weight: 700; line-height: 1.5;
       color: #5a3c1e; background: rgba(255,248,230,0.9);
-      border-radius: 6px; padding: 0 5px; white-space: nowrap;
+      border-radius: 6px; padding: 0 4px; white-space: nowrap;
     }
     .dock-cd:empty { display: none; }
 
