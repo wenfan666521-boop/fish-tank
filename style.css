@@ -90,15 +90,27 @@
     .storage-banner__btn { padding: 4px 14px; border: none; border-radius: 12px; background: rgba(255,255,255,.9); color: #7f1d1d; font-weight: bold; cursor: pointer; }
     .storage-banner__btn:disabled { opacity: .6; cursor: default; }
 
-    /* ============ 鱼缸：分层水体（全屏场景） ============ */
+    /* ============ 鱼缸：三层视差场景（全屏） ============ */
     .fish-tank {
       position: absolute; inset: 0; overflow: hidden;
-      /* 分层：海雪光柱之下，自下而上 = 海底沙地 → 远景剪影 → 水体渐变 */
-      background:
-        url('assets/ui/seafloor.svg') left bottom / 100% auto no-repeat,
-        url('assets/ui/far-scene.svg') center bottom / cover no-repeat,
-        linear-gradient(180deg, var(--abyss-3) 0%, var(--abyss-2) 45%, var(--abyss-1) 100%);
+      background: linear-gradient(180deg, var(--abyss-3) 0%, var(--abyss-2) 45%, var(--abyss-1) 100%);
     }
+    /* 视差层包裹体：负 inset 给漂移留出余量，避免露边 */
+    .parallax-layer { position: absolute; inset: -48px; pointer-events: none; will-change: transform; }
+    #layerFar { z-index: 0; }
+    #layerMid { z-index: 3; }
+    #layerFront { z-index: 13; }
+    .layer-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    /* 白底素材用 multiply 叠加：白色消失、剪影压暗底下画面 */
+    #layerMid img, #layerFront img { mix-blend-mode: multiply; }
+    /* 中景鱼群缓慢横移（往复游动）；前景反向轻摆 */
+    @keyframes drift-mid { from { transform: translate3d(-20px, 0, 0); } to { transform: translate3d(24px, -8px, 0); } }
+    @keyframes drift-front { from { transform: translate3d(16px, 4px, 0); } to { transform: translate3d(-18px, -4px, 0); } }
+    #layerMid img { animation: drift-mid 26s ease-in-out infinite alternate; }
+    #layerFront img { animation: drift-front 34s ease-in-out infinite alternate; }
+    /* 用户上传自定义背景时：隐藏三层视差，整图铺底 */
+    .fish-tank.has-user-bg .parallax-layer { display: none; }
+    .fish-tank.has-user-bg { background-size: cover !important; background-position: center !important; }
     /* 用户上传背景时的压暗滤镜（默认背景不需要） */
     .fish-tank.has-background::before {
       content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;

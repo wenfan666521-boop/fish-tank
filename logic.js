@@ -14,6 +14,7 @@
       // 优化: 延迟启动定时器，避免初始化阻塞
       setTimeout(() => {
         initMarineSnow();
+        initParallax();
         setInterval(generateBubble, 2000);
         setInterval(updateFishPositions, 100);
         setInterval(updateAddFishButton, 1000);
@@ -241,6 +242,51 @@
       layer.appendChild(flake);
     }
     tank.appendChild(layer);
+  }
+
+  // ==================== 三层视差 ====================
+  // 鼠标/触摸 + 重力感应驱动，三层不同幅度：远景慢、中景中、前景反向最快
+  const PARALLAX_LAYERS = [
+    { id: 'layerFar', fx: 10, fy: 6 },
+    { id: 'layerMid', fx: 22, fy: 12 },
+    { id: 'layerFront', fx: -42, fy: -22 },
+  ];
+  const parallaxTarget = { x: 0, y: 0 };   // 目标值 -1 ~ 1
+  const parallaxCur = { x: 0, y: 0 };      // 当前值（每帧向目标缓动）
+  let parallaxTimer = null;
+
+  function initParallax() {
+    PARALLAX_LAYERS.forEach(l => { l.el = document.getElementById(l.id); });
+    const tank = document.getElementById('fishTank');
+    if (!tank || !PARALLAX_LAYERS[0].el) return;
+
+    tank.addEventListener('pointermove', (e) => {
+      const r = tank.getBoundingClientRect();
+      parallaxTarget.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      parallaxTarget.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    });
+    tank.addEventListener('pointerleave', () => { parallaxTarget.x = 0; parallaxTarget.y = 0; });
+    tank.addEventListener('touchmove', (e) => {
+      if (!e.touches[0]) return;
+      const r = tank.getBoundingClientRect();
+      parallaxTarget.x = ((e.touches[0].clientX - r.left) / r.width - 0.5) * 2;
+      parallaxTarget.y = ((e.touches[0].clientY - r.top) / r.height - 0.5) * 2;
+    }, { passive: true });
+
+    parallaxTimer = setInterval(applyParallax, 50);
+  }
+
+  function applyParallax() {
+    // 重力感应叠加（开启时手机倾斜即视差）
+    const gx = gravityEnabled ? gravityX / 45 : 0;
+    const gy = gravityEnabled ? gravityY / 45 : 0;
+    const tx = Math.max(-1, Math.min(1, parallaxTarget.x + gx));
+    const ty = Math.max(-1, Math.min(1, parallaxTarget.y + gy));
+    parallaxCur.x += (tx - parallaxCur.x) * 0.08;
+    parallaxCur.y += (ty - parallaxCur.y) * 0.08;
+    PARALLAX_LAYERS.forEach(l => {
+      if (l.el) l.el.style.transform = `translate3d(${(parallaxCur.x * l.fx).toFixed(1)}px, ${(parallaxCur.y * l.fy).toFixed(1)}px, 0)`;
+    });
   }
 
   // 滑动切换鱼缸手势
@@ -634,12 +680,12 @@
       tank.style.backgroundSize = 'cover';
       tank.style.backgroundPosition = 'center center';
       tank.style.backgroundRepeat = 'no-repeat';
-      tank.classList.add('has-background');
+      tank.classList.add('has-background', 'has-user-bg'); // 自定义背景：隐藏三层视差
       if (saveToDB && url.startsWith('data:')) saveBackgroundToDB(url).catch(err => console.error('saveBackgroundToDB 失败:', err));
     } else {
       // 重置为默认背景
       tank.style.backgroundImage = '';
-      tank.classList.remove('has-background');
+      tank.classList.remove('has-background', 'has-user-bg');
     }
   }
 
