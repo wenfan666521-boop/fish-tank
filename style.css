@@ -101,6 +101,15 @@
     #layerMid { z-index: 3; }
     #layerFront { z-index: 13; }
     .layer-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    /* 中景/前景占比（用户重扣的透明底素材）：宽度系数越小占比越小，可随时调 */
+    :root { --mid-scale: 0.82; --front-scale: 0.78; }
+    #layerMid img, #layerFront img {
+      top: auto; right: auto; bottom: 0; left: 50%;
+      width: calc(100% * var(--mid-scale)); height: auto;
+      margin-left: calc(-50% * var(--mid-scale));
+      object-fit: fill;
+    }
+    #layerFront img { width: calc(100% * var(--front-scale)); margin-left: calc(-50% * var(--front-scale)); bottom: -5%; }
     /* 中景/前景为用户抠好的透明底素材，正常透明合成（不再需要 multiply） */
     /* 中景鱼群缓慢横移（往复游动）；前景反向轻摆 */
     @keyframes drift-mid { from { transform: translate3d(-20px, 0, 0); } to { transform: translate3d(24px, -8px, 0); } }
